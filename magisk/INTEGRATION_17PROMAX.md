@@ -66,6 +66,40 @@
   `support_screen_enhance_engine`, `support_AI_display`, `support_SR_for_image_display`.
 - **Источник:** `magisk/ryu_tweaks/parts/display/` (готовый патченый XML).
 
+### 3a. 4-й пункт «AI улучшение изображения» (`screen_enhance_engine_ai`)
+
+- **Проблема:** даже с тремя `<bool>` выше показываются только 3 пункта
+  (Суперразрешение / AI HDR / MEMC). Пункт **«AI улучшение изображения»** не
+  появляется, потому что он НЕ управляется флагами в `popsicle.xml`.
+- **Истинное условие** (из `Settings`, `ScreenEnhanceEngineStatusCheck.isAiSupport()`):
+  ```
+  isAiSupport = support_screen_enhance_engine   (popsicle.xml, уже true)
+             && support_AI_display              (popsicle.xml, уже true)
+             && Галерея com.miui.gallery declares meta-data
+                android:name="com.miui.gallery.SCREEN_AI_MODE" android:value="support"
+  ```
+  Остальные 3 пункта:
+  - `screen_enhance_engine_sr` ← проп `debug.config.media.video.ais.support=true`
+  - `screen_enhance_engine_s2h` (AI HDR) ← проп `ro.vendor.video_box.version == "2"`
+  - `screen_enhance_engine_memc` ← проп `(ro.vendor|debug.config).media.video.frc.support=true`
+- **Правка (правильный путь):** в манифесте **базового** APK Галереи
+  (`com.miui.gallery`, файл с нативными либами, `extractNativeLibs=true`) добавить
+  в `<application>`:
+  ```xml
+  <meta-data android:name="com.miui.gallery.SCREEN_AI_MODE" android:value="support"/>
+  ```
+  Строку `SCREEN_AI_MODE` ни код Галереи, ни её .so НЕ читают — это чисто сигнал
+  для Settings; само улучшение делает движок дисплея (включается пропами выше).
+  Готовый пропатченный APK: `rom_src/deliver/MIUIGallery_ai_SCREEN_AI_MODE.apk`.
+- **Важно про деплой:** metadata читается PackageManager-ом при сканировании на
+  загрузке, поэтому поздний bind (KSU service.sh) НЕ сработает — только запекание
+  в образ (Kitchen) или ранний bind до сканирования PMS.
+- **Запасной путь (форс в Settings):** в `classes3.dex` метод `isAiSupport()`
+  переписан так, чтобы вернуть `support_screen_enhance_engine && support_AI_display`
+  без проверки Галереи — тогда пункт виден всегда. Включено в модуль
+  `hos4_settings_icons_wifi_ai_v5_KSU.zip` (работает поздним bind-ом, т.к. Settings
+  перечитывает dex при перезапуске).
+
 ## 4. Super Resolution / MEMC — пропсы
 
 - **Что:** без этих пропсов пункты SR/MEMC в UI не включаются полноценно.

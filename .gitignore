@@ -67,3 +67,6 @@ wild_kernel_comparison.md
 action_build_comparison.md
 
 /.vs
+
+# Build deliverables (APKs/zips delivered directly to user, not for git)
+rom_src/
