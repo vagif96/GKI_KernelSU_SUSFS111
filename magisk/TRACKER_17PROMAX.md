@@ -87,6 +87,16 @@
 | 6 | Звук: EU-анлок наушников/BT | ⚠️ **KSU-модуль** `hos4_bt_volume_KSU.zip` (ранний bind до audioserver + поздний страховочный) · для репака `hos4_audio_BT_EU_unlock.zip` | `odm/etc/…_mi.xml` → `f8ef355a…` |
 | 7 | ViperFX вылетает | ❌ не разбирали | — |
 
+**RW-репак 4.0 (план, 01.12):** super 12800 МБ, свободно ≈1150 МБ. Оценка ext4: system ≈1080–1155, system_ext ≈1195–1275,
+product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды живут только в product и system_ext → system можно оставить EROFS.
+Сколько надо удалить: только product — 0.5–0.6 ГБ (0.8 с запасом); product + system_ext — 0.85–1.1 (1.4); все три — 1.05–1.3 (1.7).
+- ✂️ **Решено удалить — группа B (Google), −1033 МБ:** Gmail2, Maps, Photos, YTMusic, Meet, Drive, Videos, talkback,
+  FamilyLinkParentalControls, GoogleRestore, PersonalSafety, SwitchAccess, pangu facebook-appmanager, facebook-services.
+- 🔒 **Не трогать:** MIUIAICR (на нём в Галерее: копирование текста с фото (`AicrOcrSupport`/`ocr_detect`), AI-поиск,
+  вырезание объекта, лица), YouTube (под ReVanced-модулем), WebView/Trichrome, Play Store/GMS, камера, Галерея, рабочий стол.
+- ⏳ Ждёт решения: A (data-app, 467: MiMediaEditor = редактор Галереи 241, Notes, Weather, Recorder, Clock, Scanner, Calculator),
+  C без AICR (≈411), VelvetCtS (305, Circle to Search/Ассистент).
+
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
 форс в Settings (`isAiSupport()` без проверки Галереи — проверено, пункт появляется) или мета в Галерее.
