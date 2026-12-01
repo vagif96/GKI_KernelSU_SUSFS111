@@ -50,21 +50,27 @@
 **Важно:** после обновления прошивки базовые файлы **сменились** — всё, что собиралось раньше под 4.0,
 сделано под старую базу и лежит в `4.0/_obsolete_old_base/`. Надо пересобрать под новую.
 
-Текущие стоковые md5 на телефоне (с экрана):
-- Settings `/system_ext/priv-app/Settings/Settings.apk` — `9651679514925727877702a06462e91f4` (новая, ≠ старой `d01f1ca9…`)
-- Галерея `/product/priv-app/MIUIGalleryGlobal/MIUIGalleryGlobal.apk` — `9cde398b795e887d9fde300b690f4444` (теперь единый APK, Global)
-- `/product/etc/device_features/popsicle.xml` — `56b1a08fea994b521d2f989d2e757f0f`
-- `/product/etc/build.prop` — `2a6e3cf80687a060467774bf314a4ce3`
+Стоковые md5 на телефоне (из `md5.txt`, 01.12):
 
-| # | Мод | Статус | Что нужно |
-|---|-----|--------|-----------|
-| 1 | Settings: иконки (40) + Wi-Fi «Сохранённые сети» | ✅ на старой базе → ⏳ пересобрать | новый `Settings.apk` |
-| 2 | AI-обработка: 3 пункта (SR / AI HDR / MEMC) | ✅ на старой базе (3 bool в popsicle.xml + 2 пропа) → ⏳ наложить на новые | новые `popsicle.xml`, `build.prop` |
-| 2a | 4-й пункт «AI улучшение изображения» | ✅ форс в Settings показал пункт · ⏳ проверить, реально ли улучшает фото | новый `Settings.apk` и/или `MIUIGalleryGlobal.apk` |
-| 3 | Power menu 3 слайдера | ⚠️ трансплант был, не подтверждён; скорее всего тот же баг простоя | `framework.jar` (есть ли `reboot(int)`), стоковый плагин |
-| 4 | Батарея (динамическая ёмкость) | ❌ | — |
-| 5 | 60 Гц по приложениям (PowerKeeper + MiSettings) | ❌ отложено | — |
-| 6 | ViperFX вылетает | ❌ не разбирали | — |
+| Файл | Путь на 4.0 | md5 | У меня |
+|---|---|---|---|
+| Settings | `/system_ext/priv-app/Settings/Settings.apk` | `965167951492572787702a06462e91f4` | ⏳ жду архив |
+| Плагин power menu | `/product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk` | `911dd461e675d81d2f7d4f5953585f3e` | ⏳ жду архив |
+| SystemUI | `/system_ext/priv-app/MiuiSystemUI/MiuiSystemUI.apk` | `936e91dbeae72f1279b96ef1481a4e3f` | ⏳ жду архив |
+| Галерея (активная) | `/data/app/…/com.miui.gallery…/base.apk` — **обновление из магазина** | `d22f5d2a0825f66ee74473e257b8b814` | ✅ есть (+ пропатчена) |
+| PowerKeeper | `/system_ext/app/PowerKeeper/PowerKeeper.apk` | `b3c8cdeed7525a45fb7991ce847b756d` | ✅ есть |
+| MISettings | `/product/priv-app/MISettings/MISettings.apk` | `6861633d8628a45f492ff35430e84c76` | ✅ есть |
+| popsicle.xml | `/product/etc/device_features/popsicle.xml` | `56b1a08fea994b521d2f989d2e757f0f` | ⏳ жду архив |
+| build.prop | `/product/etc/build.prop` | `2a6e3cf80687a060467774bf314a4ce3` | ⏳ жду архив |
+| framework.jar | `/system/framework/framework.jar` | `d21c307c904b4c8b5b63c3a5852973c2` | ⏳ жду архив |
+| services.jar | `/system/framework/services.jar` | `7406127310db3dc9c3e7e6223e490477` | ⏳ жду архив |
+| miui-services.jar | `/system_ext/framework/miui-services.jar` | `abd8fb6130eb3bc651faf46032df133f` | ⏳ жду архив |
+| Звук (Xiaomi) | `/odm/etc/audio_policy_engine_stream_volumes_mi.xml` | `5828292ff6c33c9976a5fde13e3081da` | ✅ это сток, из которого сделан мод |
+| Звук (AOSP) | `/vendor/etc/audio_policy_engine_stream_volumes.xml` | `f45ae32b3f042a6471df23500475b137` | ✅ есть, не трогаем |
+
+⚠️ Галерея сейчас работает из **обновления в /data/app**, а не из системной
+`/product/priv-app/MIUIGalleryGlobal/`. Значит правка системной Галереи при репаке ничего не даст,
+пока стоит обновление. Для 4-го AI-пункта хватает форса в Settings — Галерею не трогаем.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
