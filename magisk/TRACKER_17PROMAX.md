@@ -95,8 +95,14 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
 - ✂️ **+ системный YouTube** (`product/app/YouTube`, −156 МБ): ReVanced ставится потом модулем (сам ставит нужный сток в /data). Итого удаляем 1189 МБ.
 - 🔒 **Не трогать:** MIUIAICR (на нём в Галерее: копирование текста с фото (`AicrOcrSupport`/`ocr_detect`), AI-поиск,
   вырезание объекта, лица), WebView/Trichrome, Play Store/GMS, камера, Галерея, рабочий стол.
-- ⏳ Ждёт решения: A (data-app, 467: MiMediaEditor = редактор Галереи 241, Notes, Weather, Recorder, Clock, Scanner, Calculator),
-  C без AICR (≈411), VelvetCtS (305, Circle to Search/Ассистент).
+- ✂️ **+ Chrome64 (73), LinkToWindows (82), MiSightServiceGlobal (8).** ИТОГО удаляем **1352 МБ** — список закрыт (02.12).
+- ✅ Решение: RW = **product + system_ext** (ext4), system/odm/vendor/mi_ext — erofs. В super останется ≈0.2–0.45 ГБ.
+- Папки (от корня проекта Kitchen): product\app\{Gmail2,Maps,Photos,YTMusic,Meet,Drive,Videos,talkback,SwitchAccess,YouTube,Chrome64,MiSightServiceGlobal},
+  product\priv-app\{FamilyLinkParentalControls,GoogleRestore,PersonalSafety,LinkToWindows}, product\pangu\system\app\facebook-appmanager,
+  product\pangu\system\priv-app\facebook-services. НЕ трогать pangu\system\app\XMNfcNci (NFC).
+- Super: 13421772800 Б, группа `qti_dynamic_partitions`, Virtual A/B, слот _a, 9 разделов (system, system_ext, product, vendor, odm,
+  mi_ext, system_dlkm, vendor_dlkm, mi_product). Шить только super (+ vbmeta с disable-флагами) — boot не трогаем, KSU остаётся.
+  Откат: прошить исходный super.sparse.img.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
