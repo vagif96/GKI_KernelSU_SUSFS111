@@ -80,7 +80,7 @@
 | 2 | AI-обработка: 3 пункта (SR / AI HDR / MEMC) | ⚠️ **собрано**: popsicle `aa3b9fa4…` (+3 bool), build.prop `42a2c82b…` (+2 пропа); KSU `hos4_ai_image_KSU.zip` + репак `hos4_ai_image_REPACK.zip` | ждёт проверки |
 | 2a | 4-й пункт «AI улучшение изображения» | ⚠️ форс `isAiSupport()` встроен в новый Settings · проверить, реально ли улучшает фото | — |
 | 3 | Power menu 3 слайдера | ⚠️ **собрано** плагин `c4d2e963…` (трансплант v1 + фикс простоя как v18; framework 4.0 тоже только `reboot(Z)`); KSU `hos4_powermenu_KSU.zip` (перезапуск SystemUI, авто-откат) + репак | ждёт проверки |
-| 4 | Батарея (динамическая ёмкость) | ❌ | — |
+| 4 | Батарея (живая ёмкость с износом) | ⚠️ **собрано** в Settings v7 `e0ccb36f…`: в «О телефоне» карточка «Аккумулятор» = `charge_full` + % от `charge_full_design`, читается при каждом открытии. Если в JSON Xiaomi нет пункта батареи (индекс 1) — карточка создаётся сама (`DeviceBasicInfoPresenter.initData`, класс `RyuBattery`); ждёт проверки | KSU `hos4_settings_icons_wifi_ai_KSU.zip` (v7) + репак |
 | 5 | 60 Гц по приложениям (PowerKeeper + MISettings) | ✅ **v4 работает** (01.12, вкл. YouTube) · причина была: облачный `mVideoApps(60)` в onForegroundChanged → `setScreenEffect(youtube, 60, cookie 248)`. Диагностика: `dumpsys activity service com.miui.powerkeeper/.statemachine.PowerStateMachineService` · KSU `hos4_60hz_KSU.zip` + репак `hos4_60hz_PowerKeeper+MISettings.zip` | PK `828f45ab…`, MIS `107448df…` |
 | 6 | Звук: EU-анлок наушников/BT | ⚠️ **KSU-модуль** `hos4_bt_volume_KSU.zip` (ранний bind до audioserver + поздний страховочный) · для репака `hos4_audio_BT_EU_unlock.zip` | `odm/etc/…_mi.xml` → `f8ef355a…` |
 | 7 | ViperFX вылетает | ❌ не разбирали | — |
