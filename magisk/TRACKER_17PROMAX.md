@@ -92,8 +92,9 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
 Сколько надо удалить: только product — 0.5–0.6 ГБ (0.8 с запасом); product + system_ext — 0.85–1.1 (1.4); все три — 1.05–1.3 (1.7).
 - ✂️ **Решено удалить — группа B (Google), −1033 МБ:** Gmail2, Maps, Photos, YTMusic, Meet, Drive, Videos, talkback,
   FamilyLinkParentalControls, GoogleRestore, PersonalSafety, SwitchAccess, pangu facebook-appmanager, facebook-services.
+- ✂️ **+ системный YouTube** (`product/app/YouTube`, −156 МБ): ReVanced ставится потом модулем (сам ставит нужный сток в /data). Итого удаляем 1189 МБ.
 - 🔒 **Не трогать:** MIUIAICR (на нём в Галерее: копирование текста с фото (`AicrOcrSupport`/`ocr_detect`), AI-поиск,
-  вырезание объекта, лица), YouTube (под ReVanced-модулем), WebView/Trichrome, Play Store/GMS, камера, Галерея, рабочий стол.
+  вырезание объекта, лица), WebView/Trichrome, Play Store/GMS, камера, Галерея, рабочий стол.
 - ⏳ Ждёт решения: A (data-app, 467: MiMediaEditor = редактор Галереи 241, Notes, Weather, Recorder, Clock, Scanner, Calculator),
   C без AICR (≈411), VelvetCtS (305, Circle to Search/Ассистент).
 
