@@ -76,10 +76,10 @@
 
 | # | Мод | Статус | Что нужно / файл |
 |---|-----|--------|-----------|
-| 1 | Settings: иконки (40) + Wi-Fi «Сохранённые сети» | ✅ на старой базе → ⏳ пересобрать | новый `Settings.apk` (`96516795…`) из архива |
-| 2 | AI-обработка: 3 пункта (SR / AI HDR / MEMC) | ✅ на старой базе (3 bool в popsicle.xml + 2 пропа) → ⏳ наложить на новые | новые `popsicle.xml`, `build.prop` из архива |
-| 2a | 4-й пункт «AI улучшение изображения» | ✅ форс в Settings показал пункт · ⏳ проверить, реально ли улучшает фото | войдёт в новый Settings; Галерею не трогаем |
-| 3 | Power menu 3 слайдера | ⏳ жду архив: проверю `reboot(int)` в framework 4.0; если нет — фикс как v18 | плагин `911dd461…`, framework/services |
+| 1 | Settings: иконки (40) + Wi-Fi «Сохранённые сети» | ⚠️ **собрано на новой базе** `37a02301…`: KSU `hos4_settings_icons_wifi_ai_KSU.zip` + репак `…_REPACK.zip` | ждёт проверки |
+| 2 | AI-обработка: 3 пункта (SR / AI HDR / MEMC) | ⚠️ **собрано**: popsicle `aa3b9fa4…` (+3 bool), build.prop `42a2c82b…` (+2 пропа); KSU `hos4_ai_image_KSU.zip` + репак `hos4_ai_image_REPACK.zip` | ждёт проверки |
+| 2a | 4-й пункт «AI улучшение изображения» | ⚠️ форс `isAiSupport()` встроен в новый Settings · проверить, реально ли улучшает фото | — |
+| 3 | Power menu 3 слайдера | ⚠️ **собрано** плагин `c4d2e963…` (трансплант v1 + фикс простоя как v18; framework 4.0 тоже только `reboot(Z)`); KSU `hos4_powermenu_KSU.zip` (перезапуск SystemUI, авто-откат) + репак | ждёт проверки |
 | 4 | Батарея (динамическая ёмкость) | ❌ | — |
 | 5 | 60 Гц по приложениям (PowerKeeper + MISettings) | ✅ **работает** (01.12, KSU-модуль) · **KSU-модуль** `hos4_60hz_KSU.zip` (поздний bind + custom_switch, откат PK если не поднялся) · для репака `hos4_60hz_PowerKeeper+MISettings.zip` | PK `25677dc5…`, MIS `107448df…` |
 | 6 | Звук: EU-анлок наушников/BT | ⚠️ **KSU-модуль** `hos4_bt_volume_KSU.zip` (ранний bind до audioserver + поздний страховочный) · для репака `hos4_audio_BT_EU_unlock.zip` | `odm/etc/…_mi.xml` → `f8ef355a…` |
@@ -89,7 +89,7 @@
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
 форс в Settings (`isAiSupport()` без проверки Галереи — проверено, пункт появляется) или мета в Галерее.
 
-**Жду файлы (adb pull, с ноутбука):**
+**Файлы получены 01.12** (Drive `hos4_pull`, md5 сверены). Команды на будущее:
 ```
 adb pull /system_ext/priv-app/Settings/Settings.apk
 adb pull /product/priv-app/MIUIGalleryGlobal/MIUIGalleryGlobal.apk
