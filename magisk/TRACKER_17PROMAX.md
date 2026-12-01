@@ -81,7 +81,7 @@
 | 2a | 4-й пункт «AI улучшение изображения» | ✅ форс в Settings показал пункт · ⏳ проверить, реально ли улучшает фото | войдёт в новый Settings; Галерею не трогаем |
 | 3 | Power menu 3 слайдера | ⏳ жду архив: проверю `reboot(int)` в framework 4.0; если нет — фикс как v18 | плагин `911dd461…`, framework/services |
 | 4 | Батарея (динамическая ёмкость) | ❌ | — |
-| 5 | 60 Гц по приложениям (PowerKeeper + MISettings) | ⚠️ **KSU-модуль** `hos4_60hz_KSU.zip` (поздний bind + custom_switch, откат PK если не поднялся) · для репака `hos4_60hz_PowerKeeper+MISettings.zip` | PK `25677dc5…`, MIS `107448df…` |
+| 5 | 60 Гц по приложениям (PowerKeeper + MISettings) | ✅ **работает** (01.12, KSU-модуль) · **KSU-модуль** `hos4_60hz_KSU.zip` (поздний bind + custom_switch, откат PK если не поднялся) · для репака `hos4_60hz_PowerKeeper+MISettings.zip` | PK `25677dc5…`, MIS `107448df…` |
 | 6 | Звук: EU-анлок наушников/BT | ⚠️ **KSU-модуль** `hos4_bt_volume_KSU.zip` (ранний bind до audioserver + поздний страховочный) · для репака `hos4_audio_BT_EU_unlock.zip` | `odm/etc/…_mi.xml` → `f8ef355a…` |
 | 7 | ViperFX вылетает | ❌ не разбирали | — |
 
