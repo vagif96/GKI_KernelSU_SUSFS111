@@ -13,10 +13,10 @@ MiSettings  (com.xiaomi.misettings, NewRefreshRateFragment)
 
 PowerKeeper (com.miui.powerkeeper, DisplayFrameSetting)
     in smart mode the per-app map used for the foreground app (mTopApps) becomes
-    Xiaomi's smart map (mTopSmartApps) without its caps below 120 Hz for third-party
-    apps (Xiaomi limits e.g. ~190 apps such as WhatsApp to 90 Hz there), + the user's
+    Xiaomi's smart map (mTopSmartApps) without its caps below 120 Hz (Xiaomi limits e.g.
+    ~190 apps such as WhatsApp to 90 Hz, preinstalled YouTube to 60 Hz there), + the user's
     switched-off apps (mCustomApps, 60 Hz).  Apps left on stay adaptive, up to the
-    panel's maximum; system apps keep Xiaomi's values (camera, calls: 60 Hz).  updateCustomDataBase
+    panel's maximum; only camera and call screens keep Xiaomi's values (ryuKeep).  updateCustomDataBase
     (called when a switch is flipped) no longer replaces the smart map with the
     custom one in smart mode.
 
@@ -104,19 +104,15 @@ HELPERS = f"""
 .method private ryuMerged()Landroid/util/ArrayMap;
     .locals 6
 
-    # RYU: Xiaomi's smart per-app map, without its caps below 120 Hz for third-party
-    # apps (switched on = high refresh rate allowed), + the user's switched-off apps (60 Hz)
+    # RYU: Xiaomi's smart per-app map without its caps below 120 Hz for ALL apps (switched on =
+    # high refresh rate allowed; only camera and call screens keep Xiaomi's value, see ryuKeep),
+    # + the user's switched-off apps (60 Hz).  Preinstalled apps such as YouTube count as system
+    # apps, so a third-party-only rule left them on Xiaomi's 60 Hz.
     new-instance v0, Landroid/util/ArrayMap;
 
     iget-object v1, p0, {DFS}->mTopSmartApps:Landroid/util/ArrayMap;
 
     invoke-direct {{v0, v1}}, Landroid/util/ArrayMap;-><init>(Landroid/util/ArrayMap;)V
-
-    invoke-static {{}}, Lcom/miui/powerkeeper/utils/PowerKeeperPackageManager;->getInstalledThirdPartApps()Landroid/util/ArraySet;
-
-    move-result-object v1
-
-    if-eqz v1, :ryu_m_uncapped
 
     invoke-virtual {{v0}}, Landroid/util/ArrayMap;->size()I
 
@@ -131,11 +127,11 @@ HELPERS = f"""
 
     move-result-object v3
 
-    invoke-virtual {{v1, v3}}, Landroid/util/ArraySet;->contains(Ljava/lang/Object;)Z
+    invoke-static {{v3}}, {DFS}->ryuKeep(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-eqz v4, :ryu_m_loop
+    if-nez v4, :ryu_m_loop
 
     invoke-virtual {{v0, v2}}, Landroid/util/ArrayMap;->valueAt(I)Ljava/lang/Object;
 
@@ -197,6 +193,58 @@ HELPERS = f"""
 
     :ryu_r_done
     return-void
+.end method
+.method private static ryuKeep(Ljava/lang/Object;)Z
+    .locals 2
+
+    # RYU: system apps that keep Xiaomi's per-app value (camera preview, call screens)
+    instance-of v0, p0, Ljava/lang/String;
+
+    if-eqz v0, :ryu_k_no
+
+    check-cast p0, Ljava/lang/String;
+
+    const-string v0, "com.android.camera"
+
+    invoke-virtual {{v0, p0}}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :ryu_k_yes
+
+    const-string v0, "com.android.incallui"
+
+    invoke-virtual {{v0, p0}}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :ryu_k_yes
+
+    const-string v0, "com.android.phone"
+
+    invoke-virtual {{v0, p0}}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :ryu_k_yes
+
+    const-string v0, "com.android.server.telecom"
+
+    invoke-virtual {{v0, p0}}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :ryu_k_yes
+
+    :ryu_k_no
+    const/4 v0, 0x0
+
+    return v0
+
+    :ryu_k_yes
+    const/4 v0, 0x1
+
+    return v0
 .end method
 """
 
@@ -447,8 +495,6 @@ def main():
 
     def pk(dec):
         ppm = open(smali_file(dec, "Lcom/miui/powerkeeper/utils/PowerKeeperPackageManager;"), encoding="utf-8").read()
-        if ".method public static getInstalledThirdPartApps()Landroid/util/ArraySet;" not in ppm:
-            sys.exit("PowerKeeperPackageManager.getInstalledThirdPartApps() missing")
         p = smali_file(dec, DFS)
         t, log = patch_powerkeeper_smali(open(p, encoding="utf-8").read())
         open(p, "w", encoding="utf-8").write(t)
