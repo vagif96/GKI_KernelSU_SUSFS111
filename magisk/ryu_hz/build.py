@@ -360,6 +360,35 @@ def neutralize_video_lists(text):
             n += 1
         text = text[:a] + "".join(out) + body[pos:] + text[b:]
         total += n
+    # onForegroundChanged (also reached via homeToAppEnd): a video app gets
+    # setScreenEffect(pkg, 60, 0xf8).  Only checks whose branch sets the refresh rate are
+    # neutralised (the fps setter DFS.setScreenEffect(String,II) comes before any display-effect
+    # call DisplayFeatureManager.setScreenEffect(III)); dither/FOSS picture effects stay.
+    a, b, _ = method(text, r" onForegroundChanged\(Lmiui/process/ForegroundInfo;\)V$")
+    body = text[a:b]
+    out, pos, n = [], 0, 0
+    fps_set = "DisplayFrameSetting;->setScreenEffect(Ljava/lang/String;II)V"
+    effect = "Lmiui/hardware/display/DisplayFeatureManager;->setScreenEffect(III)V"
+    load = re.compile(r"^    [is]get-object (v\d+), (?:v\d+, |p0, )?" + re.escape(DFS) + r"->(" +
+                      "|".join(re.escape(f) for f in VIDEO_LISTS) + r")$", re.M)
+    for m in load.finditer(body):
+        reg = m.group(1)
+        call = re.compile(r"^    invoke-(?:virtual|interface) \{" + reg + r", [vp]\d+\}, L[\w/$]+;->contains"
+                          r"\(Ljava/lang/Object;\)Z\n\n    move-result (v\d+)$", re.M).search(body, m.end())
+        if not call or call.start() - m.end() > 400:
+            continue
+        f1, e1 = body.find(fps_set, call.end()), body.find(effect, call.end())
+        if f1 < 0 or (0 <= e1 < f1):
+            continue
+        res = call.group(1)
+        const = "const/4" if int(res[1:]) < 16 else "const/16"
+        out.append(body[pos:call.end()] + f"\n\n    {const} {res}, 0x0")
+        pos = call.end()
+        n += 1
+    if n < 1:
+        sys.exit("onForegroundChanged: no fps-deciding video-list check found")
+    text = text[:a] + "".join(out) + body[pos:] + text[b:]
+    total += n
     if total < 1:
         sys.exit("no video-list checks found")
     return text, total

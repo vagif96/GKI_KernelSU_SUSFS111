@@ -81,7 +81,7 @@
 | 2a | 4-й пункт «AI улучшение изображения» | ⚠️ форс `isAiSupport()` встроен в новый Settings · проверить, реально ли улучшает фото | — |
 | 3 | Power menu 3 слайдера | ⚠️ **собрано** плагин `c4d2e963…` (трансплант v1 + фикс простоя как v18; framework 4.0 тоже только `reboot(Z)`); KSU `hos4_powermenu_KSU.zip` (перезапуск SystemUI, авто-откат) + репак | ждёт проверки |
 | 4 | Батарея (динамическая ёмкость) | ❌ | — |
-| 5 | 60 Гц по приложениям (PowerKeeper + MISettings) | ✅ v1 работает · v2 YouTube не помог · ⚠️ **v3** — по логу 60 Гц ставил сам PowerKeeper (`[SceneFps] apply channel=powerkeeper fps=60`): предустановленный YouTube считался системным и сохранял лимит Xiaomi. v3 снимает лимит со всех, кроме камеры/звонков (`ryuKeep`); ждёт проверки · KSU `hos4_60hz_KSU.zip` + репак | PK `ef7ebfcb…`, MIS `107448df…` |
+| 5 | 60 Гц по приложениям (PowerKeeper + MISettings) | ✅ v1 работает · v2/v3 YouTube не помогли · ⚠️ **v4** — по дампу PowerKeeper (`dumpsys activity service …PowerStateMachineService`): `homeToAppEnd → onForegroundChanged → setScreenEffect(youtube, 60, cookie 248)` из облачного `mVideoApps(60)`. v4 отключает fps-проверки mVideoApps в onForegroundChanged (dither/FOSS не тронуты); ждёт проверки · KSU `hos4_60hz_KSU.zip` + репак | PK `828f45ab…`, MIS `107448df…` |
 | 6 | Звук: EU-анлок наушников/BT | ⚠️ **KSU-модуль** `hos4_bt_volume_KSU.zip` (ранний bind до audioserver + поздний страховочный) · для репака `hos4_audio_BT_EU_unlock.zip` | `odm/etc/…_mi.xml` → `f8ef355a…` |
 | 7 | ViperFX вылетает | ❌ не разбирали | — |
 
