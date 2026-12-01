@@ -77,7 +77,7 @@
 | # | Мод | Статус | Что нужно / файл |
 |---|-----|--------|-----------|
 | 1 | Settings: иконки (40) + Wi-Fi «Сохранённые сети» | ⚠️ **собрано на новой базе** `37a02301…`: KSU `hos4_settings_icons_wifi_ai_KSU.zip` + репак `…_REPACK.zip` | ждёт проверки |
-| 2 | AI-обработка: 3 пункта (SR / AI HDR / MEMC) | ⚠️ модуль `hos4_ai_image_KSU.zip` поставлен, пункт не появился. В новом Settings `ScreenEnhanceEngineController.isAvailable()` прячет пункт, если `ro.vendor.display.hyperos.miDualDPU_support=true` (тогда вместо него экран Dual DPU) — ждём getprop + логи модуля | popsicle `aa3b9fa4…`, build.prop `42a2c82b…` |
+| 2 | AI-обработка (SR / AI / AI HDR / MEMC) | ✅ **работает** (01.12) после переустановки `hos4_ai_image_KSU.zip` — первая установка не прошла (модуля не было в /data/adb/modules). Dual DPU-ветка Settings не мешает. Репак: `hos4_ai_image_REPACK.zip` | popsicle `aa3b9fa4…`, build.prop `42a2c82b…` |
 | 2a | 4-й пункт «AI улучшение изображения» | ⚠️ форс `isAiSupport()` встроен в новый Settings · проверить, реально ли улучшает фото | — |
 | 3 | Power menu 3 слайдера | ⚠️ **v4** плагин `7b7db2e3…`: фикс простоя + отступ `slider_margin_end` 40dp во всех 5 конфигурациях (было 160/96/160/138/161) + русские подписи (Полёт/Тихо); ID ресурсов не сдвинуты. KSU `hos4_powermenu_KSU.zip` + репак; ждёт проверки | — |
 | 4 | Батарея (живая ёмкость с износом) | ⚠️ **собрано** в Settings v7 `e0ccb36f…`: в «О телефоне» карточка «Аккумулятор» = `charge_full` + % от `charge_full_design`, читается при каждом открытии. Если в JSON Xiaomi нет пункта батареи (индекс 1) — карточка создаётся сама (`DeviceBasicInfoPresenter.initData`, класс `RyuBattery`); ждёт проверки | KSU `hos4_settings_icons_wifi_ai_KSU.zip` (v7) + репак |
