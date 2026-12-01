@@ -20,6 +20,10 @@ PowerKeeper (com.miui.powerkeeper, DisplayFrameSetting)
     (called when a switch is flipped) no longer replaces the smart map with the
     custom one in smart mode.
 
+    Xiaomi's cloud video-app lists (fps_top_video_pkg "video mode" 60 Hz, video idle, short video,
+    video_lower_fps) are ignored for the foreground app, so e.g. YouTube follows the per-app switch
+    too (switch an app off to get 60 Hz).
+
 The feature itself is enabled by PowerKeeper misc "custom_switch" =
 {"fucSwitch":"true"} (done by the module, no patch needed for that).
 
@@ -271,8 +275,46 @@ def patch_powerkeeper_smali(text):
     for name in ("parseTopSmartAppFromDb", "parseTopDefineAppFromDb"):
         text, n = refresh_after_calls(text, name)
         log.append(f"after {name} ({n} calls)")
+    # 5. Xiaomi's cloud video-app lists must not override the per-app screen
+    text, n = neutralize_video_lists(text)
+    log.append(f"video lists off ({n} checks)")
     text = text.rstrip("\n") + "\n" + HELPERS
     return text, log
+
+
+VIDEO_LISTS = ("mVideoApps:Landroid/util/ArraySet;", "mVideoIdleApps:Landroid/util/ArraySet;",
+               "mVideoLowerFpsApps:Landroid/util/ArraySet;", "mShortVideoApps:Ljava/util/List;")
+
+
+def neutralize_video_lists(text):
+    """Xiaomi's cloud video-app lists (fps_top_video_pkg -> mVideoApps "video mode" 60 Hz cookie,
+    video idle, short video, video_lower_fps) put e.g. YouTube on 60 Hz whatever the user chose in
+    "Apps using high refresh rate".  In the two methods that decide the mode of the foreground app
+    (getPkgCookie, notifySFIChange) every `list.contains(pkg)` on these lists is forced to false, so
+    only the user's per-app switches apply (switch an app off to get 60 Hz)."""
+    total = 0
+    for mpat in (r" getPkgCookie\(Ljava/lang/String;\)I$", r" notifySFIChange\(\)V$"):
+        a, b, _ = method(text, mpat)
+        body = text[a:b]
+        out, pos, n = [], 0, 0
+        load = re.compile(r"^    [is]get-object (v\d+), (?:p0, )?" + re.escape(DFS) + r"->(" +
+                          "|".join(re.escape(f) for f in VIDEO_LISTS) + r")$", re.M)
+        for m in load.finditer(body):
+            reg = m.group(1)
+            call = re.compile(r"^    invoke-(?:virtual|interface) \{" + reg + r", [vp]\d+\}, L[\w/$]+;->contains"
+                              r"\(Ljava/lang/Object;\)Z\n\n    move-result (v\d+)$", re.M).search(body, m.end())
+            if not call or call.start() - m.end() > 400:
+                sys.exit(f"video list {m.group(2)}: contains() not found right after the load")
+            res = call.group(1)
+            const = "const/4" if int(res[1:]) < 16 else "const/16"
+            out.append(body[pos:call.end()] + f"\n\n    {const} {res}, 0x0")
+            pos = call.end()
+            n += 1
+        text = text[:a] + "".join(out) + body[pos:] + text[b:]
+        total += n
+    if total < 1:
+        sys.exit("no video-list checks found")
+    return text, total
 
 
 # ------------------------------------------------------------------ MiSettings
