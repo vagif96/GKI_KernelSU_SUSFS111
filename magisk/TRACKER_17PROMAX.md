@@ -47,12 +47,11 @@
 **Состояние:** стоит на телефоне сейчас. Разделы **EROFS (только чтение)** — менять на телефоне нельзя. KernelSU + SUSFS.
 **Подписи меню перезагрузки (требование пользователя, НЕ сокращать):** «Без звука» (не «Тихо»), «Режим восстановления» (не «Recovery») — в ДВЕ строки: «Режим» / «восстановления» по центру; «Полёт», «Fastboot». Касается и 3.0.332 — там в v18 ещё «Тихо»/«Recovery», поправить при возврате.
 **Всё в одном (01.12):** KSU `hos4_ALL_KSU.zip` (id `hyperos4_ryu_all`, заменяет 5 отдельных — помечает их на удаление) + репак `hos4_ALL_REPACK.zip`. Части: settings `e0ccb36f`, ai popsicle `aa3b9fa4` + build.prop `42a2c82b`, pk `828f45ab`, mis `107448df`, pm `442d79f2` (v3: «Без звука», «Режим / восстановления» в две строки), audio `f8ef355a`. Каждая часть с md5-проверкой и логом (`/data/adb/modules/hyperos4_ryu_all/boot.log`, `service.log`); отключить часть: `off_<имя>`.
-**Актуальные файлы 4.0 (чистка 02.12, всё старое/ошибочное удалено):** `rom_src/deliver/4.0/` —
-`hos4_ALL_REPACK.zip` (все моды: Settings v8, PowerKeeper v5, плагин 442d79f2, MISettings, popsicle, build.prop, аудио),
-`hos4_install_scripts.zip` (INSTALL_CLEAN_RW / INSTALL_CLEAN_ORIGINAL, vbmeta без флагов), `hos4_toolbox_2.7.7_REPACK.zip`,
-`hos4_PowerKeeper_v5_RECOVERY.zip`, `hos4_Settings_v8_RECOVERY.zip`, `hos4_about_logo_RECOVERY.zip`, `hos4_about_logo_REMOVE_RECOVERY.zip`, `about_logo.png`.
-Удалены: отдельные KSU/REPACK-зипы (60 Гц v4, AI, аудио, меню со старыми подписями, Settings v7), общий KSU-модуль, фиксы ссылок (уже в образе), `_obsolete_old_base`.
-Рабочие копии оставлены: Settings v7 (откат для v8) и v8, PowerKeeper v4/v5, плагин v5, стоковые файлы с телефона.
+**Актуальные файлы 4.0 (02.12):** `rom_src/deliver/4.0/` —
+- `hos4_ALL_RECOVERY.zip` — один zip для рекавери: 49 ссылок в system_ext + PowerKeeper v5 (9a43fff1) + Settings v8 (a7ce7733); md5-проверки, неизвестная версия пропускается, повторно безопасно. Принимает сток/прошлые версии (PK b3c8cdee/828f45ab, Settings 96516795/e0ccb36f). Работает только на RW-прошивке (system_ext ext4).
+- `hos4_ALL_REPACK.zip` — все файлы модов под Kitchen (Settings v8, PK v5, тулбокс 2.7.7, плагин 442d79f2, MISettings, popsicle, build.prop, аудио) + `optional/product/media/about_logo.png` + `after_flash/hos4_ALL_RECOVERY.zip` + README (размеры ext4, lpmake, vbmeta без флагов, ссылки).
+- `hos4_install_scripts.zip`, `hos4_about_logo_RECOVERY.zip`, `hos4_about_logo_REMOVE_RECOVERY.zip`, `about_logo.png`.
+Всё прежнее (отдельные KSU/REPACK, PK v5/Settings v8/тулбокс отдельно, фиксы ссылок) удалено — вошло в ALL.
 **Правило:** для 4.0 каждый мод отдаём **сразу в двух видах** — KSU-модуль (проверка без репака) и файлы под репак.
 **Способ:** основной — репак в Kitchen; для быстрых проверок — KSU-модуль с **поздним** bind в `service.sh`
 (ранние bind'ы SUSFS снимает). ⚠️ Мета Галереи читается PMS при загрузке → для Галереи только репак.
