@@ -138,6 +138,7 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   Лечение без перепрошивки (раздел RW): найти все такие файлы на телефоне → заменить настоящими symlink (ln -s + тот же SELinux-контекст). Папки Kitchen тоже битые — перед пересборкой чинить.
   links.txt: 59 шт. — 49 в /system_ext (BluetoothExtension, CameraMind, MiuiAudioMonitor, MiuiPrintSpooler, Entitlement, HyperPhone, MiLiteRTServiceStub(QNN), MiuiSystemUI, PowerInsight, Provision, WfdService, systemhelper, ims), 0 в product, 10 в /odm/bin (заводские аудио-тесты *.sh, EROFS — не трогаем; значит Kitchen сам тоже не восстанавливает ссылки).
   Скрипт `hos4_fix_symlinks.zip` → `fix_symlinks.sh` (remount rw, rm + ln -s + chcon -h со старым контекстом, лог /data/local/tmp/fix_symlinks.log).
+  + вариант для рекавери `hos4_fix_symlinks_RECOVERY.zip` (монтирует /dev/block/mapper/system_ext_<slot> как ext4 rw, те же 49 ссылок, лог /tmp и /sdcard/fix_symlinks.log).
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
