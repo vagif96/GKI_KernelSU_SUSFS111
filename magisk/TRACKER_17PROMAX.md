@@ -86,6 +86,7 @@
 | 5 | 60 Гц по приложениям (PowerKeeper + MISettings) | ✅ **v4 работает** (01.12, вкл. YouTube) · причина была: облачный `mVideoApps(60)` в onForegroundChanged → `setScreenEffect(youtube, 60, cookie 248)`. Диагностика: `dumpsys activity service com.miui.powerkeeper/.statemachine.PowerStateMachineService` · KSU `hos4_60hz_KSU.zip` + репак `hos4_60hz_PowerKeeper+MISettings.zip` | PK `828f45ab…`, MIS `107448df…` |
 | 6 | Звук: EU-анлок наушников/BT | ⚠️ **KSU-модуль** `hos4_bt_volume_KSU.zip` (ранний bind до audioserver + поздний страховочный) · для репака `hos4_audio_BT_EU_unlock.zip` | `odm/etc/…_mi.xml` → `f8ef355a…` |
 | 7 | ViperFX вылетает | ❌ не разбирали | — |
+| 8 | Ryu Toolbox (тулбокс автора) — вшить новую версию | ⏳ жду новый APK + старый APK + `/system_ext/etc/permissions`. Сейчас: `com.projectryu.toolbox` 2.7-Transylvania-Ciorax (20261149), `/system_ext/priv-app/Helper/Helper.apk`, без sharedUserId. Проверить: подпись = старой, новые priv-разрешения есть в privapp-allowlist (иначе бутлуп при enforce), удалить `oat`/`lib` старой версии | `system_ext\priv-app\Helper\Helper.apk` |
 
 **RW-репак 4.0 (план, 01.12):** super 12800 МБ, свободно ≈1150 МБ. Оценка ext4: system ≈1080–1155, system_ext ≈1195–1275,
 product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды живут только в product и system_ext → system можно оставить EROFS.
