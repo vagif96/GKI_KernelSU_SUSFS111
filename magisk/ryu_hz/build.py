@@ -326,12 +326,31 @@ def patch_powerkeeper_smali(text):
     # 5. Xiaomi's cloud video-app lists must not override the per-app screen
     text, n = neutralize_video_lists(text)
     log.append(f"video lists off ({n} checks)")
+    text = force_custom_switch(text)
+    log.append("custom switch forced on")
     text = text.rstrip("\n") + "\n" + HELPERS
     return text, log
 
 
 VIDEO_LISTS = ("mVideoApps:Landroid/util/ArraySet;", "mVideoIdleApps:Landroid/util/ArraySet;",
                "mVideoLowerFpsApps:Landroid/util/ArraySet;", "mShortVideoApps:Ljava/util/List;")
+
+
+def force_custom_switch(text):
+    """parseCustomModeSwitchFromDb: always use {"fucSwitch":"true"}.
+
+    The stock code turns the per-app refresh-rate list on only when the device is in
+    mCustomFpsDeviceArray (popsicle is not) or when the custom_switch flag is set,
+    and that flag lives in /data, so it is lost on every format. With this the method
+    always writes Settings.System custom_mode_switch = "true", which MiSettings reads.
+    """
+    a, b, h = method(text, r" parseCustomModeSwitchFromDb\(Ljava/lang/String;\)V$")
+    body = text[a:b]
+    old = "    :cond_64\n    :goto_64\n"
+    if body.count(old) != 1 or ":cond_7a\n" not in body:
+        sys.exit("parseCustomModeSwitchFromDb layout changed")
+    new = old + '    const-string/jumbo p1, "{\\"fucSwitch\\":\\"true\\"}"\n\n    goto :cond_7a\n\n'
+    return text[:a] + body.replace(old, new) + text[b:]
 
 
 def neutralize_video_lists(text):
