@@ -126,6 +126,7 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   симуляция разметки lpmake (выравнивание 1 МиБ) → конец 13 365 706 752, запас 53.5 МиБ.
 - ⏭ super: lpmake напрямую (VAB, slots 3, metadata 65536, группы qti_dynamic_partitions_a/_b по 13421772800, attrs none, _b пустые) → `super_new.img` (sparse).
 - ✅ **super_new.img собран (02.12 12:21)** lpmake exit 0, все 9 разделов с верными размерами («Invalid sparse… header magic» — норма для raw-входа). lpdump.exe в Kitchen нет → разметку проверить на телефоне после прошивки. Шить: `fastboot flash super` + vbmeta с `--disable-verity --disable-verification`; откат — исходный super из пакета порта.
+- 🧹 **Прошивка — ЧИСТАЯ (с форматированием), решение пользователя 02.12.** Скрипт `INSTALL_CLEAN_RW.bat` (из `INSTALL_CLEAN.bat` автора порта): super = `images\super_new.img` или `E:\super_new.img`; vbmeta_a/_b с `--disable-verity --disable-verification`; boot/init_boot берутся из `images\boot_ksu.img` / `images\init_boot_ksu.img`, если лежат (снять с телефона dd boot_a/init_boot_a до прошивки), иначе сток без root; остановка без перезагрузки при ошибке. Откат — оригинальный `INSTALL_CLEAN.bat`. После: KSU-менеджер/модули заново, custom_switch для 60 Гц.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
