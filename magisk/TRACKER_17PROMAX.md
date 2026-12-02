@@ -106,7 +106,11 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
 - ⚠️ **odm (3.7 ГБ) не пересобирать:** Kitchen пережимает erofs своими настройками и odm может вырасти на сотни МБ → съест запас super.
   Оставить исходный `odm.img`, аудио — через модуль `hyperos4_ryu_all` (после прошивки он сам пропустит вшитое и подменяет только аудио).
 - 🔍 Ищем ещё место (02.12): приложения удалены (1352 МБ). Для удобного запаса product+system_ext нужно ещё ≈50 МБ, для RW system ≈350 МБ.
-  Ждём `big.txt` (product\etc 557, product\media 349 и system_ext) + ответ по доп. приложениям №21–27.
+  `big.txt` получен. Kitchen при распаковке **удалил odm.img** → снять с телефона: `dd if=/dev/block/mapper/odm_a` (3 891 744 768 Б), md5 сверить.
+  Кандидаты №28–35: srec/en-US 46, wallpaper_group 86, ai_wallpaper 17, system_ext MiSightService 10, MiuiPrintSpooler 10 (безопасные, 169);
+  roos_cc 75 (ios27/coloros/freestyle — похоже, добавил портер; проверить /proc/*/maps), bootanimation-back.zip 106 (проверить desc.txt;
+  лучше заменить пустой анимацией), precust_theme 401 (встроенные темы + оформление заднего экрана). НЕ трогать: sysui_editor_wallpaper_group,
+  deskclocklib, gmssystem apex, litert/QNN, Provision/SetupWizard, pipeline_infos. Kitchen: «Cannot get info of this super image» → параметры super вводить вручную.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
