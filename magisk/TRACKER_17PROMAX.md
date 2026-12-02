@@ -121,6 +121,10 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   system_ext in4k 1 230 938 112 (2675/488) → мин. ≈1201.6 МиБ. Под оба в super: 6 844 170 240 Б (6527 МиБ).
 - 🎯 **Размеры:** product **5 368 709 120** (5120 МиБ, свободно внутри ≈346), system_ext **1 415 577 600** (1350 МиБ, ≈146);
   остаток в super ≈47 МиБ. Задаём через `config\product_size.txt` / `config\system_ext_size.txt` + не-Авто «Размер образа».
+- ✅ **ext4 собраны вручную** (Kitchen игнорит *_size.txt): `E:\Кухня\bin\Windows\AMD64\make_ext4fs.exe -J -T … -S config\<p>_file_contexts -l <size> -C config\<p>_fs_config -L <p> -a /<p> <p>.img <p>`.
+  product: 1 222 108/1 310 720 блоков (свободно 346 МиБ), system_ext: 306 985/345 600 (свободно 151 МиБ). Все 9 образов = 13 361 889 280 Б;
+  симуляция разметки lpmake (выравнивание 1 МиБ) → конец 13 365 706 752, запас 53.5 МиБ.
+- ⏭ super: lpmake напрямую (VAB, slots 3, metadata 65536, группы qti_dynamic_partitions_a/_b по 13421772800, attrs none, _b пустые) → `super_new.img` (sparse).
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
