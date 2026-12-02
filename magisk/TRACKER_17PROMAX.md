@@ -142,6 +142,8 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   ✅ **Ссылки починены (02.12):** SystemUI больше не падает, видео играет. Осталось проверить com.qti.phone/VoLTE, RW (mount/df), 60 Гц (custom_switch), моды.
   ⚠️ На будущее: при любой пересборке из папок Kitchen на Windows сначала восстановить symlink'и (файлы `!<symlink>`), иначе та же проблема.
 - ✅ **PowerKeeper v5 (02.12)** `9a43fff197581c373092a3b0ca06b56e`: `parseCustomModeSwitchFromDb` всегда берёт `{"fucSwitch":"true"}` → пишет Settings.System `custom_mode_switch=true` → MISettings показывает список «Приложения с высокой частотой» без флага и после любого форматирования (popsicle нет в `mCustomFpsDeviceArray`). Изменён только этот метод. Рекавери: `hos4_PowerKeeper_v5_RECOVERY.zip` (принимает v4 828f45ab / сток b3c8cdee). `hos4_ALL_REPACK.zip` обновлён. build.py: `force_custom_switch()`.
+- ✅ **RW проверен на телефоне:** `/product` и `/system_ext` = ext4 (dm-2/dm-1), verity нет; свободно product 330 МБ, system_ext 135 МБ.
+- ✅ **Итоговый образ super снят с телефона (02.12):** `dd /dev/block/by-name/super` → `super_new.img`, 13 421 772 800 Б (raw), md5 `9dfc14460c7f9c421ef592b3a7605fde` (телефон = ПК). Внутри: починенные ссылки + PowerKeeper v5 + все моды. Класть в `images\super_new.img` пакета, шить `INSTALL_CLEAN_RW.bat` (vbmeta без флагов). Прежний RW `super_sparse.img` (битые ссылки) — удалить; `super_sparse_old.img` — откат. Папки Kitchen устарели — дальнейшие правки начинать с этого образа.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
