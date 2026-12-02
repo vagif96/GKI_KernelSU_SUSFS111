@@ -132,6 +132,10 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   2) мастер настройки: белый экран после Wi-Fi — шаг Google «Копирование данных» (удалён GoogleRestore). Обход: режим полёта / без сети.
   3) `com.qti.phone` падал на этапе настройки (до режима полёта) — ждём crash.txt.
   Проверить: mount ext4, `ls /dev/block/mapper` (нет *-verity), KSU, custom_switch, все моды.
+- ❗ **Найдено (02.12, crash.txt):** symlink'и в product/system_ext попали в ext4 как ОБЫЧНЫЕ файлы с текстом `!<symlink>…` (cygwin-формат Windows-распаковки; ELF magic 213c7379 = "!<sy").
+  Падают: `com.qti.phone` (IMS) — `/system_ext/priv-app/ims/lib/arm64/libSurfaceUtil_jni.so`; SystemUI при видео — `/system_ext/priv-app/MiuiSystemUI/lib/arm64/libMiMainColor.so`.
+  Причина: ручной make_ext4fs (Kitchen перед упаковкой, видимо, восстанавливает ссылки; или потерян атрибут System у файлов-ссылок).
+  Лечение без перепрошивки (раздел RW): найти все такие файлы на телефоне → заменить настоящими symlink (ln -s + тот же SELinux-контекст). Папки Kitchen тоже битые — перед пересборкой чинить.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
