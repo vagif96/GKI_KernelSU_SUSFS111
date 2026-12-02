@@ -103,6 +103,10 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
 - Super: 13421772800 Б, группа `qti_dynamic_partitions`, Virtual A/B, слот _a, 9 разделов (system, system_ext, product, vendor, odm,
   mi_ext, system_dlkm, vendor_dlkm, mi_product). Шить только super (+ vbmeta с disable-флагами) — boot не трогаем, KSU остаётся.
   Откат: прошить исходный super.sparse.img.
+- ⚠️ **odm (3.7 ГБ) не пересобирать:** Kitchen пережимает erofs своими настройками и odm может вырасти на сотни МБ → съест запас super.
+  Оставить исходный `odm.img`, аудио — через модуль `hyperos4_ryu_all` (после прошивки он сам пропустит вшитое и подменяет только аудио).
+- 🔍 Ищем ещё место (02.12): приложения удалены (1352 МБ). Для удобного запаса product+system_ext нужно ещё ≈50 МБ, для RW system ≈350 МБ.
+  Ждём `big.txt` (product\etc 557, product\media 349 и system_ext) + ответ по доп. приложениям №21–27.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
