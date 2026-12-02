@@ -139,6 +139,8 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   links.txt: 59 шт. — 49 в /system_ext (BluetoothExtension, CameraMind, MiuiAudioMonitor, MiuiPrintSpooler, Entitlement, HyperPhone, MiLiteRTServiceStub(QNN), MiuiSystemUI, PowerInsight, Provision, WfdService, systemhelper, ims), 0 в product, 10 в /odm/bin (заводские аудио-тесты *.sh, EROFS — не трогаем; значит Kitchen сам тоже не восстанавливает ссылки).
   Скрипт `hos4_fix_symlinks.zip` → `fix_symlinks.sh` (remount rw, rm + ln -s + chcon -h со старым контекстом, лог /data/local/tmp/fix_symlinks.log).
   + вариант для рекавери `hos4_fix_symlinks_RECOVERY.zip` (монтирует /dev/block/mapper/system_ext_<slot> как ext4 rw, те же 49 ссылок, лог /tmp и /sdcard/fix_symlinks.log).
+  ✅ **Ссылки починены (02.12):** SystemUI больше не падает, видео играет. Осталось проверить com.qti.phone/VoLTE, RW (mount/df), 60 Гц (custom_switch), моды.
+  ⚠️ На будущее: при любой пересборке из папок Kitchen на Windows сначала восстановить symlink'и (файлы `!<symlink>`), иначе та же проблема.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
