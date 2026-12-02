@@ -136,6 +136,8 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   Падают: `com.qti.phone` (IMS) — `/system_ext/priv-app/ims/lib/arm64/libSurfaceUtil_jni.so`; SystemUI при видео — `/system_ext/priv-app/MiuiSystemUI/lib/arm64/libMiMainColor.so`.
   Причина: ручной make_ext4fs (Kitchen перед упаковкой, видимо, восстанавливает ссылки; или потерян атрибут System у файлов-ссылок).
   Лечение без перепрошивки (раздел RW): найти все такие файлы на телефоне → заменить настоящими symlink (ln -s + тот же SELinux-контекст). Папки Kitchen тоже битые — перед пересборкой чинить.
+  links.txt: 59 шт. — 49 в /system_ext (BluetoothExtension, CameraMind, MiuiAudioMonitor, MiuiPrintSpooler, Entitlement, HyperPhone, MiLiteRTServiceStub(QNN), MiuiSystemUI, PowerInsight, Provision, WfdService, systemhelper, ims), 0 в product, 10 в /odm/bin (заводские аудио-тесты *.sh, EROFS — не трогаем; значит Kitchen сам тоже не восстанавливает ссылки).
+  Скрипт `hos4_fix_symlinks.zip` → `fix_symlinks.sh` (remount rw, rm + ln -s + chcon -h со старым контекстом, лог /data/local/tmp/fix_symlinks.log).
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
