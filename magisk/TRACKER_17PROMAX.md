@@ -114,6 +114,7 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   deskclocklib, gmssystem apex, litert/QNN, Provision/SetupWizard, pipeline_infos. Kitchen: «Cannot get info of this super image» → параметры super вводить вручную.
 - ✂️ **Решено (02.12): + wallpaper_group (86) + system_ext MiSightService (10).** ИТОГО **1448 МБ** ≥ 1.4 ГБ → product+system_ext RW с запасом. Остальные кандидаты (28, 30, 32–35) не трогаем.
 - ✅ **odm.img снят с телефона (02.12):** 3 891 744 768 Б, md5 `84905c52d08ffb22c0098e707bca335f` (телефон = ПК).
+- 🔁 **Пользователь решил (02.12): odm тоже пересобрать (EROFS) с аудио-xml, без модуля.** Исходный odm.img → `E:\Кухня\backup\`. Kitchen: EROFS lz4hc (НЕ lzma/deflate). После сборки сверить размеры: если odm вырос и не влезает — вернуть исходный odm.img, аудио через модуль.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
