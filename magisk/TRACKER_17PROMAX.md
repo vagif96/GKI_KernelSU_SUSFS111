@@ -125,6 +125,7 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
   product: 1 222 108/1 310 720 блоков (свободно 346 МиБ), system_ext: 306 985/345 600 (свободно 151 МиБ). Все 9 образов = 13 361 889 280 Б;
   симуляция разметки lpmake (выравнивание 1 МиБ) → конец 13 365 706 752, запас 53.5 МиБ.
 - ⏭ super: lpmake напрямую (VAB, slots 3, metadata 65536, группы qti_dynamic_partitions_a/_b по 13421772800, attrs none, _b пустые) → `super_new.img` (sparse).
+- ✅ **super_new.img собран (02.12 12:21)** lpmake exit 0, все 9 разделов с верными размерами («Invalid sparse… header magic» — норма для raw-входа). lpdump.exe в Kitchen нет → разметку проверить на телефоне после прошивки. Шить: `fastboot flash super` + vbmeta с `--disable-verity --disable-verification`; откат — исходный super из пакета порта.
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
