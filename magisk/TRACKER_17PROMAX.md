@@ -115,6 +115,7 @@ product ≈6160–6300 МБ (сейчас erofs 932 / 779 / 4524). Моды жи
 - ✂️ **Решено (02.12): + wallpaper_group (86) + system_ext MiSightService (10).** ИТОГО **1448 МБ** ≥ 1.4 ГБ → product+system_ext RW с запасом. Остальные кандидаты (28, 30, 32–35) не трогаем.
 - ✅ **odm.img снят с телефона (02.12):** 3 891 744 768 Б, md5 `84905c52d08ffb22c0098e707bca335f` (телефон = ПК).
 - 🔁 **Пользователь решил (02.12): odm тоже пересобрать (EROFS) с аудио-xml, без модуля.** Исходный odm.img → `E:\Кухня\backup\`. Kitchen: EROFS lz4hc (НЕ lzma/deflate). После сборки сверить размеры: если odm вырос и не влезает — вернуть исходный odm.img, аудио через модуль.
+- ❌ **Сборка №1 (02.12 10:59):** Kitchen «Размер образа: Авто» дал product 4 998 004 736 Б → make_ext4fs «out of space» (не хватило). system_ext/odm не собирались. Оценка минимума product ≈4.8 ГиБ (in4k 6131−1438 ≈4693 МиБ + inode 1.6% + GDT). План: сначала собрать только odm → замер → задать размеры product/system_ext вручную (config\*_size.txt / не-Авто).
 
 **Справка по 2a:** пункт показывается, если `support_screen_enhance_engine` и `support_AI_display` = true
 **и** у Галереи в манифесте есть `com.miui.gallery.SCREEN_AI_MODE = "support"`. Два пути:
