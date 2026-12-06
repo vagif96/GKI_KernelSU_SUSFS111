@@ -52,6 +52,8 @@
 - `hos4_ALL_REPACK.zip` — все файлы модов под Kitchen (Settings v8, PK v5, тулбокс 2.7.7, плагин 442d79f2, MISettings, popsicle, build.prop, аудио) + `optional/product/media/about_logo.png` + `after_flash/hos4_ALL_RECOVERY.zip` + README (размеры ext4, lpmake, vbmeta без флагов, ссылки).
 - `hos4_install_scripts.zip`, `hos4_about_logo_RECOVERY.zip`, `hos4_about_logo_REMOVE_RECOVERY.zip`, `about_logo.png`.
 Всё прежнее (отдельные KSU/REPACK, PK v5/Settings v8/тулбокс отдельно, фиксы ссылок) удалено — вошло в ALL.
+**Обновление порта (06.12):** вышла новая версия порта 18 Pro Max → 17 Pro Max. План: распаковать в Kitchen → сверить md5 8 целевых файлов со стоком 4.0.7.0 (таблица ниже) → совпавшие моды берём из `hos4_ALL_REPACK.zip` как есть, изменившиеся пересобираем → та же чистка → ext4 product/system_ext с ручными размерами, odm EROFS lz4hc, lpmake → ссылки: список из папок Kitchen, фикс-zip для рекавери сразу после прошивки super → прошивка с сохранением данных (INSTALL_CLEAN_RW, «0»). Проверить, менялось ли ядро (boot/init_boot/vendor_boot): старое ядро KSU на новые модули vendor_dlkm не ставить.
+⚠️ Смена контейнера (06.12): мои собранные файлы и рабочие копии (rom_src/deliver, scratchpad) пропали; в репозитории остались трекер и скрипты (ryu_hz/build.py с force_custom_switch, hyperos_settings_icons). Готовые моды есть у пользователя в `hos4_ALL_REPACK.zip`.
 **Правило:** для 4.0 каждый мод отдаём **сразу в двух видах** — KSU-модуль (проверка без репака) и файлы под репак.
 **Способ:** основной — репак в Kitchen; для быстрых проверок — KSU-модуль с **поздним** bind в `service.sh`
 (ранние bind'ы SUSFS снимает). ⚠️ Мета Галереи читается PMS при загрузке → для Галереи только репак.
