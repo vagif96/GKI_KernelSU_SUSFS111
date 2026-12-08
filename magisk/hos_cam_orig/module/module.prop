@@ -1,0 +1,6 @@
+id=hos_cam_orig
+name=Camera ORIG style (17 Pro Max)
+version=v1
+versionCode=1
+author=hos4
+description=Adds the third camera style ORIG (no Leica look) next to Leica Vibrant / Authentic: stylizationTypeMask 6 -> 14 in /odm/etc/camera/popsicle/bokehsettings.json (bind mount, odm itself is not changed).
