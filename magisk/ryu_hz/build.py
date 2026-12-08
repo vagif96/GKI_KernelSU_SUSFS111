@@ -24,6 +24,11 @@ PowerKeeper (com.miui.powerkeeper, DisplayFrameSetting)
     video_lower_fps) are ignored for the foreground app, so e.g. YouTube follows the per-app switch
     too (switch an app off to get 60 Hz).
 
+v6: the in-memory 60 Hz list is always exactly highRefreshRateTable (a ContentObserver on the
+table re-reads it after every switch flip, so no reboot is needed), and PowerKeeper never writes
+that table itself any more (Xiaomi's cloud 60 Hz / video lists and package install/update events
+no longer switch apps off) - see instant_table_sync().
+
 The feature itself is enabled by PowerKeeper misc "custom_switch" =
 {"fucSwitch":"true"} (done by the module, no patch needed for that).
 
@@ -328,8 +333,225 @@ def patch_powerkeeper_smali(text):
     log.append(f"video lists off ({n} checks)")
     text = force_custom_switch(text)
     log.append("custom switch forced on")
+    text, more = instant_table_sync(text)
+    log += more
     text = text.rstrip("\n") + "\n" + HELPERS
     return text, log
+
+
+HRT = "Lcom/miui/powerkeeper/provider/HighRefreshRateConfigure;->CONTENT_URI:Landroid/net/Uri;"
+HOS_OBS = "Lcom/miui/powerkeeper/statemachine/DisplayFrameSetting$HosTableObserver;"
+
+HOS_HELPERS = f"""
+.method public hosReload()V
+    .locals 8
+
+    # HOS v6: the switched-off apps (mCustomApps, 60 Hz) = exactly the rows of
+    # highRefreshRateTable, the table the per-app switches write; then rebuild mTopApps.
+    const/4 v7, 0x0
+
+    :try_start_hos_r
+    iget-object v0, p0, {DFS}->mContext:Landroid/content/Context;
+
+    invoke-virtual {{v0}}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v1
+
+    sget-object v2, {HRT}
+
+    const/4 v3, 0x0
+
+    const/4 v4, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    invoke-virtual/range {{v1 .. v6}}, Landroid/content/ContentResolver;->query(Landroid/net/Uri;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;
+
+    move-result-object v7
+
+    if-eqz v7, :hos_r_done
+
+    new-instance v0, Landroid/util/ArrayMap;
+
+    invoke-direct {{v0}}, Landroid/util/ArrayMap;-><init>()V
+
+    const/16 v1, 0x3c
+
+    invoke-static {{v1}}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v1
+
+    const-string v2, "package_name"
+
+    invoke-interface {{v7, v2}}, Landroid/database/Cursor;->getColumnIndex(Ljava/lang/String;)I
+
+    move-result v2
+
+    if-ltz v2, :hos_r_done
+
+    :hos_r_loop
+    invoke-interface {{v7}}, Landroid/database/Cursor;->moveToNext()Z
+
+    move-result v3
+
+    if-eqz v3, :hos_r_fill
+
+    invoke-interface {{v7, v2}}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
+
+    move-result-object v3
+
+    if-eqz v3, :hos_r_loop
+
+    invoke-virtual {{v0, v3, v1}}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    goto :hos_r_loop
+
+    :hos_r_fill
+    iget-object v2, p0, {DFS}->mCustomApps:Landroid/util/ArrayMap;
+
+    if-eqz v2, :hos_r_done
+
+    invoke-virtual {{v2}}, Landroid/util/ArrayMap;->clear()V
+
+    invoke-virtual {{v2, v0}}, Landroid/util/ArrayMap;->putAll(Landroid/util/ArrayMap;)V
+    :try_end_hos_r
+    .catch Ljava/lang/Exception; {{:try_start_hos_r .. :try_end_hos_r}} :hos_r_err
+
+    :hos_r_done
+    if-eqz v7, :hos_r_refresh
+
+    :try_start_hos_c
+    invoke-interface {{v7}}, Landroid/database/Cursor;->close()V
+    :try_end_hos_c
+    .catch Ljava/lang/Exception; {{:try_start_hos_c .. :try_end_hos_c}} :hos_r_refresh
+
+    :hos_r_refresh
+    invoke-direct {{p0}}, {DFS}->ryuRefresh()V
+
+    return-void
+
+    :hos_r_err
+    move-exception v0
+
+    goto :hos_r_done
+.end method
+
+.method private hosRegister()V
+    .locals 4
+
+    # HOS v6: re-read the table whenever a per-app switch inserts/deletes a row
+    :try_start_hos_g
+    iget-object v0, p0, {DFS}->mContext:Landroid/content/Context;
+
+    invoke-virtual {{v0}}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v0
+
+    sget-object v1, {HRT}
+
+    const/4 v2, 0x1
+
+    new-instance v3, {HOS_OBS}
+
+    invoke-direct {{v3, p0}}, {HOS_OBS}-><init>({DFS})V
+
+    invoke-virtual {{v0, v1, v2, v3}}, Landroid/content/ContentResolver;->registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V
+    :try_end_hos_g
+    .catch Ljava/lang/Exception; {{:try_start_hos_g .. :try_end_hos_g}} :hos_g_next
+
+    :hos_g_next
+    invoke-virtual {{p0}}, {DFS}->hosReload()V
+
+    return-void
+.end method
+"""
+
+HOS_OBSERVER_CLASS = f""".class public {HOS_OBS}
+.super Landroid/database/ContentObserver;
+.source "hos"
+
+
+.field private final dfs:{DFS}
+
+
+.method public constructor <init>({DFS})V
+    .registers 2
+
+    invoke-direct {{p0, p1}}, Landroid/database/ContentObserver;-><init>(Landroid/os/Handler;)V
+
+    iput-object p1, p0, {HOS_OBS}->dfs:{DFS}
+
+    return-void
+.end method
+
+
+.method public onChange(Z)V
+    .registers 3
+
+    iget-object v0, p0, {HOS_OBS}->dfs:{DFS}
+
+    invoke-virtual {{v0}}, {DFS}->hosReload()V
+
+    return-void
+.end method
+"""
+
+
+def instant_table_sync(text):
+    """v6 ("reads the switches right"), on top of the v5 patch:
+
+    * the 60 Hz list in memory is always exactly highRefreshRateTable (what the per-app switches
+      show): hosReload() re-reads it after every list rebuild and, through a ContentObserver on
+      the table (hosRegister() from parseInit), right after every switch flip - no reboot needed;
+    * PowerKeeper never writes the table itself: the 5 places that seed it with Xiaomi's lists
+      (cloud list60 / list60_demophone on first boot or after a data reset, the cloud video list,
+      and both "package installed/updated" paths that put e.g. YouTube back to 60 after a Play
+      Store update) lose their ContentResolver.insert and the matching mCustomApps.put.
+      Removing an uninstalled app's row stays."""
+    if "ryuRefresh()V" not in text or "hosReload" in text:
+        sys.exit("instant_table_sync: needs the v5 patch and must run once")
+    log = []
+    # 1. after parseTopDefineAppFromDb: reload from the table (hosReload ends with ryuRefresh)
+    pat = re.compile(r"(^    invoke-direct(?:/range)? \{(\w+)[^}]*\}, " + re.escape(DFS) +
+                     r"->parseTopDefineAppFromDb\([^)]*\)V\n\n)    invoke-direct/range \{\2 \.\. \2\}, " +
+                     re.escape(DFS) + r"->ryuRefresh\(\)V$", re.M)
+    text, n = pat.subn(lambda m: m.group(1) + f"    invoke-virtual/range {{{m.group(2)} .. {m.group(2)}}}, {DFS}->hosReload()V", text)
+    if n < 2:
+        sys.exit(f"instant_table_sync: {n} parseTopDefineAppFromDb calls")
+    log.append(f"reload after parseTopDefineAppFromDb ({n})")
+    # 2. no seeding: drop insert + the following mCustomApps.put
+    ins = re.compile(r"^    invoke-virtual \{\w+, \w+, \w+\}, Landroid/content/ContentResolver;->insert\("
+                     r"Landroid/net/Uri;Landroid/content/ContentValues;\)Landroid/net/Uri;\n\n", re.M)
+    put_pat = re.compile(r"^    invoke-virtual \{\w+, \w+, \w+\}, Landroid/util/ArrayMap;->put\("
+                         r"Ljava/lang/Object;Ljava/lang/Object;\)Ljava/lang/Object;\n", re.M)
+    sites = list(ins.finditer(text))
+    if len(sites) != 5:
+        sys.exit(f"instant_table_sync: {len(sites)} table inserts (expected 5)")
+    for m in reversed(sites):
+        after = text[m.end():m.end() + 600]
+        g = re.match(r"    iget-object (\w+), \w+, " + re.escape(DFS) + r"->mCustomApps:Landroid/util/ArrayMap;\n", after)
+        p = put_pat.search(after)
+        between = [l for l in after[g.end():p.start()].split("\n") if l.strip()] if g and p else []
+        if not g or not p or not p.group(0).startswith(f"    invoke-virtual {{{g.group(1)}, ") or any(
+                l.lstrip().startswith((":", ".catch")) or ("invoke-" in l and "Ljava/lang/Integer;->valueOf(I)" not in l)
+                for l in between):
+            sys.exit("instant_table_sync: insert not followed by mCustomApps.put")
+        text = text[:m.start()] + after[:p.start()] + "    # HOS v6: no seeding\n" + after[p.end():] + text[m.end() + 600:]
+    log.append("table seeding off (5)")
+    # 3. parseInit: observe the table, right after the custom_mode observer
+    a, b, h = method(text, r" parseInit\(\)V$")
+    body = text[a:b]
+    reg = re.compile(r"(    const-string (\w+), \"custom_mode\"\n(?:(?!\.end method)[\s\S])*?"
+                     r"    invoke-virtual \{\w+, \2, \w+, \w+\}, Landroid/content/ContentResolver;->registerContentObserver"
+                     r"\(Landroid/net/Uri;ZLandroid/database/ContentObserver;\)V\n)")
+    body, n = reg.subn(lambda m: m.group(1) + f"\n    invoke-direct/range {{p0 .. p0}}, {DFS}->hosRegister()V\n", body, count=1)
+    if n != 1 or not p0_is_this(body):
+        sys.exit("instant_table_sync: custom_mode observer not found in parseInit")
+    text = text[:a] + body + text[b:]
+    log.append("table observer")
+    return text.rstrip("\n") + "\n" + HOS_HELPERS, log
 
 
 VIDEO_LISTS = ("mVideoApps:Landroid/util/ArraySet;", "mVideoIdleApps:Landroid/util/ArraySet;",
@@ -523,6 +745,8 @@ def rebuild(apktool, work, apk, name, patcher):
     open(tmp, "wb").write(patched)
     run(["java", "-jar", apktool, "d", "-f", "-r", "-o", chk, tmp])
     found = subprocess.run(["grep", "-rl", "RYU\\|ryuMerged", chk], capture_output=True, text=True).stdout.split()
+    if name == "PowerKeeper":
+        found = found and subprocess.run(["grep", "-rl", "hosReload", chk], capture_output=True, text=True).stdout.split()
     if not found:
         sys.exit(f"{name}: patch not found after round trip")
     return patched, dex, log
@@ -546,6 +770,7 @@ def main():
         p = smali_file(dec, DFS)
         t, log = patch_powerkeeper_smali(open(p, encoding="utf-8").read())
         open(p, "w", encoding="utf-8").write(t)
+        open(p[:-len(".smali")] + "$HosTableObserver.smali", "w", encoding="utf-8").write(HOS_OBSERVER_CLASS)
         return os.path.relpath(p, dec).split(os.sep)[0], log
 
     os.makedirs(a.out, exist_ok=True)

@@ -192,7 +192,8 @@ def build_all(a):
         s += f'[ "$(md5sum $W/{base} 2>/dev/null | awk \'{{print $1}}\')" = "{new}" ] || abort "zip payload damaged ({base}) - download again"\n'
     s += MOUNT.replace('@PART@', 'system_ext') + ALL_LINKS
     s += '\n'.join(f"fix '{x}' '{y}'" for x, y in links) + '\n'
-    s += 'ui_print "- links: fixed $ok, already ok $skip, failed $fail"\n'
+    if links:
+        s += 'ui_print "- links: fixed $ok, already ok $skip, failed $fail"\n'
     s += ALL_APK_FN
     for name, rel, base, path, new, ok in apks:
         s += f'put_apk "{name}" {rel} {new} "{ok}" $W/{base}\n'
