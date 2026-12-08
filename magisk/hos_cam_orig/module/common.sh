@@ -10,3 +10,5 @@ bind() {
   chmod 0644 "$S"; chcon "$ctx" "$S" 2>/dev/null
   mount --bind "$S" "$T" && log "bind ok ($1) ctx=$ctx" || log "bind FAILED ($1)"
 }
+# how many cameras the camera service reports with mask N (6 = old, 14 = with ORIG)
+masks() { dumpsys media.camera 2>/dev/null | grep -A1 stylizationTypeMask | grep -c "\[$1 \]"; }
