@@ -14,3 +14,13 @@ here; the user has them, e.g. `hos4_ALL_REPACK.zip`).
 
 PowerKeeper / MISettings: `../ryu_hz/build.py`. Settings icons + Wi-Fi: `../hyperos_settings_icons`.
 Status, md5s and decisions: `../TRACKER_17PROMAX.md`.
+
+## Settings mod on a new port version (done for v2.8)
+If the new Settings.apk has the same code/resources as the one v8 was built from (check:
+baksmali both, `diff -rq`; androguard resource table compare), move the mod over:
+1. classes3: baksmali the new `classes3.dex`, apply `settings_patches/smali/*.patch`
+   (`patch -p1` inside the smali tree), copy `DeviceBatteryInfo.smali` to
+   `com/android/settings/device/`, smali `--api 28`.
+2. `transplant_settings.py --base <new Settings.apk> --donor <Settings v8> --classes3 <dex> --out …`
+   (arsc + 3 xml + 39 icons from the donor, `ryu_` prefixes renamed in place).
+`settings_patches/icons/` keeps the 39 compiled icon drawables (framework-only references).

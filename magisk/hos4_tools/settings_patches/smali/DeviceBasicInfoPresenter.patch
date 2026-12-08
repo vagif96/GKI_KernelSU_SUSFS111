@@ -1,0 +1,513 @@
+--- a/com/android/settings/device/DeviceBasicInfoPresenter.smali
++++ b/com/android/settings/device/DeviceBasicInfoPresenter.smali
+@@ -728,7 +728,7 @@
+ 
+     if-nez v0, :cond_6
+ 
+-    goto/16 :goto_1de
++    goto/16 :goto_221
+ 
+     .line 281
+     :cond_6
+@@ -764,14 +764,14 @@
+     invoke-virtual {v0, v1}, Lcom/android/settings/device/DeviceCardInfo;->setIndex(I)V
+ 
+     :cond_1f
+-    if-eqz p1, :cond_138
++    if-eqz p1, :cond_11d
+ 
+     .line 290
+     invoke-virtual {p1}, Lorg/json/JSONArray;->length()I
+ 
+     move-result v0
+ 
+-    if-lez v0, :cond_138
++    if-lez v0, :cond_11d
+ 
+     move v0, v2
+ 
+@@ -781,7 +781,7 @@
+ 
+     move-result v1
+ 
+-    if-ge v0, v1, :cond_134
++    if-ge v0, v1, :cond_119
+ 
+     .line 292
+     invoke-static {p1, v0}, Lcom/android/settings/device/JSONUtils;->getJSONObject(Lorg/json/JSONArray;I)Lorg/json/JSONObject;
+@@ -793,11 +793,11 @@
+ 
+     move-result v4
+ 
+-    if-ltz v4, :cond_130
++    if-ltz v4, :cond_115
+ 
+     const/16 v5, 0x8
+ 
+-    if-ge v4, v5, :cond_130
++    if-ge v4, v5, :cond_115
+ 
+     .line 295
+     invoke-static {v1}, Lcom/android/settings/device/ParseMiShopDataUtils;->getItemTitle(Lorg/json/JSONObject;)Ljava/lang/String;
+@@ -855,7 +855,7 @@
+ 
+     invoke-virtual {v6, v5}, Lcom/android/settings/device/DeviceCardInfo;->setIconResId(I)V
+ 
+-    if-eqz v4, :cond_10c
++    if-eqz v4, :cond_f1
+ 
+     if-eq v4, v3, :cond_e3
+ 
+@@ -867,7 +867,7 @@
+ 
+     if-eq v4, v1, :cond_7a
+ 
+-    goto/16 :goto_114
++    goto/16 :goto_f9
+ 
+     .line 320
+     :cond_7a
+@@ -910,18 +910,18 @@
+     .line 325
+     sget-boolean v1, Lmiui/os/Build;->IS_INTERNATIONAL_BUILD:Z
+ 
+-    if-eqz v1, :cond_114
++    if-eqz v1, :cond_f9
+ 
+     invoke-static {}, Lcom/android/settings/utils/SettingsFeatures;->hasMarketName()Z
+ 
+     move-result v1
+ 
+-    if-eqz v1, :cond_114
++    if-eqz v1, :cond_f9
+ 
+     .line 326
+     invoke-virtual {v6, v3}, Lcom/android/settings/device/DeviceCardInfo;->setType(I)V
+ 
+-    goto :goto_114
++    goto :goto_f9
+ 
+     .line 330
+     :cond_ab
+@@ -947,7 +947,7 @@
+ 
+     move-result v5
+ 
+-    if-nez v5, :cond_114
++    if-nez v5, :cond_f9
+ 
+     .line 333
+     const-string v5, "\\n"
+@@ -981,52 +981,26 @@
+ 
+     invoke-virtual {v6, v1}, Lcom/android/settings/device/DeviceCardInfo;->setValue(Ljava/lang/String;)V
+ 
+-    goto :goto_114
++    goto :goto_f9
+ 
+     .line 307
+     :cond_e3
+     iget-object v1, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mContext:Landroid/content/Context;
+ 
+-    if-eqz v1, :cond_114
++    if-eqz v1, :cond_f9
+ 
+-    .line 308
+-    invoke-static {v1}, Lcom/android/settings/MiuiUtils;->ShowMiCharge(Landroid/content/Context;)I
+-
+-    move-result v1
+-
+-    if-lez v1, :cond_114
+-
+-    .line 310
+-    new-instance v5, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    iget-object v1, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mContext:Landroid/content/Context;
+-
+-    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
++    invoke-static {v1}, Lcom/android/settings/device/DeviceBatteryInfo;->value(Landroid/content/Context;)Ljava/lang/String;
+ 
+     move-result-object v1
+ 
+-    sget v7, Lcom/android/settings/R$string;->battery_capacity_unit_typical:I
+-
+-    invoke-virtual {v1, v7}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
++    if-eqz v1, :cond_f9
+ 
+     invoke-virtual {v6, v1}, Lcom/android/settings/device/DeviceCardInfo;->setValue(Ljava/lang/String;)V
+ 
+-    goto :goto_114
++    goto :goto_f9
+ 
+     .line 315
+-    :cond_10c
++    :cond_f1
+     invoke-static {v1}, Lcom/android/settings/device/ParseMiShopDataUtils;->setCpuInfo(Ljava/lang/String;)V
+ 
+     .line 316
+@@ -1035,8 +1009,8 @@
+     invoke-virtual {v6, v1}, Lcom/android/settings/device/DeviceCardInfo;->setKey(Ljava/lang/String;)V
+ 
+     .line 338
+-    :cond_114
+-    :goto_114
++    :cond_f9
++    :goto_f9
+     invoke-virtual {v6, v4}, Lcom/android/settings/device/DeviceCardInfo;->setIndex(I)V
+ 
+     .line 339
+@@ -1065,40 +1039,134 @@
+ 
+     aput-object v6, v1, v4
+ 
+-    :cond_130
++    :cond_115
+     add-int/lit8 v0, v0, 0x1
+ 
+     goto/16 :goto_28
+ 
+     .line 343
+-    :cond_134
++    :cond_119
+     sget-object p1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+ 
+     iput-object p1, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mIsCardsInitCompleted:Ljava/lang/Boolean;
+ 
+     .line 346
+-    :cond_138
++    :cond_11d
++    invoke-virtual {p0}, Lcom/android/settings/device/DeviceBasicInfoPresenter;->getIndexMap()Ljava/util/Map;
++
++    move-result-object v0
++
++    const/4 v1, 0x1
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    invoke-interface {v0, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_17b
++
++    check-cast v0, Ljava/lang/Integer;
++
++    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
++
++    move-result v0
++
++    iget-object v1, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mCards:[Lcom/android/settings/device/DeviceCardInfo;
++
++    if-eqz v1, :cond_17b
++
++    array-length v4, v1
++
++    if-ge v0, v4, :cond_17b
++
++    aget-object v4, v1, v0
++
++    if-nez v4, :cond_17b
++
++    iget-object v4, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mContext:Landroid/content/Context;
++
++    if-eqz v4, :cond_17b
++
++    invoke-static {v4}, Lcom/android/settings/device/DeviceBatteryInfo;->value(Landroid/content/Context;)Ljava/lang/String;
++
++    move-result-object v6
++
++    if-eqz v6, :cond_17b
++
++    new-instance v5, Lcom/android/settings/device/DeviceCardInfo;
++
++    invoke-direct {v5}, Lcom/android/settings/device/DeviceCardInfo;-><init>()V
++
++    invoke-virtual {v5, v6}, Lcom/android/settings/device/DeviceCardInfo;->setValue(Ljava/lang/String;)V
++
++    invoke-virtual {v4}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
++
++    move-result-object v6
++
++    sget v7, Lcom/android/settings/R$string;->device_battery:I
++
++    invoke-virtual {v6, v7}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
++
++    move-result-object v6
++
++    invoke-virtual {v5, v6}, Lcom/android/settings/device/DeviceCardInfo;->setTitle(Ljava/lang/String;)V
++
++    sget-object v6, Lcom/android/settings/device/DeviceBasicInfoPresenter;->ICON_MAP:Ljava/util/Map;
++
++    const/4 v7, 0x1
++
++    invoke-static {v7}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v7
++
++    invoke-interface {v6, v7}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v6
++
++    if-eqz v6, :cond_172
++
++    check-cast v6, Ljava/lang/Integer;
++
++    invoke-virtual {v6}, Ljava/lang/Integer;->intValue()I
++
++    move-result v6
++
++    invoke-virtual {v5, v6}, Lcom/android/settings/device/DeviceCardInfo;->setIconResId(I)V
++
++    :cond_172
++    const/4 v6, 0x1
++
++    invoke-virtual {v5, v6}, Lcom/android/settings/device/DeviceCardInfo;->setIndex(I)V
++
++    invoke-virtual {v5, p2}, Lcom/android/settings/device/DeviceCardInfo;->setListener(Landroid/view/View$OnClickListener;)V
++
++    aput-object v5, v1, v0
++
++    :cond_17b
+     invoke-direct {p0, p2}, Lcom/android/settings/device/DeviceBasicInfoPresenter;->initSecurityChipCard(Landroid/view/View$OnClickListener;)V
+ 
+     .line 349
+     iget-boolean p1, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->isUseMiui15CardStyle:Z
+ 
+-    if-eqz p1, :cond_1de
++    if-eqz p1, :cond_221
+ 
+     .line 350
+     invoke-static {}, Lcom/android/settings/utils/SettingsFeatures;->isFoldDevice()Z
+ 
+     move-result p1
+ 
+-    if-nez p1, :cond_14b
++    if-nez p1, :cond_18e
+ 
+     invoke-static {}, Lcom/android/settings/utils/SettingsFeatures;->isFlipDevice()Z
+ 
+     move-result p1
+ 
+-    if-eqz p1, :cond_1de
++    if-eqz p1, :cond_221
+ 
+-    :cond_14b
++    :cond_18e
+     const-string p1, "settings_is_not_support_inner_outer_screen_info"
+ 
+     .line 351
+@@ -1106,7 +1174,7 @@
+ 
+     move-result p1
+ 
+-    if-nez p1, :cond_1de
++    if-nez p1, :cond_221
+ 
+     .line 352
+     iget-object p1, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mCards:[Lcom/android/settings/device/DeviceCardInfo;
+@@ -1163,13 +1231,13 @@
+ 
+     const/4 v1, 0x0
+ 
+-    if-eqz p1, :cond_195
++    if-eqz p1, :cond_1d8
+ 
+     invoke-virtual {p1}, Lcom/android/settings/device/DeviceCardInfo;->getValue()Ljava/lang/String;
+ 
+     move-result-object v2
+ 
+-    if-eqz v2, :cond_195
++    if-eqz v2, :cond_1d8
+ 
+     .line 357
+     invoke-virtual {p1}, Lcom/android/settings/device/DeviceCardInfo;->getValue()Ljava/lang/String;
+@@ -1180,20 +1248,20 @@
+ 
+     move-result-object v2
+ 
+-    goto :goto_196
++    goto :goto_1d9
+ 
+-    :cond_195
++    :cond_1d8
+     move-object v2, v1
+ 
+-    :goto_196
+-    if-eqz p2, :cond_1a6
++    :goto_1d9
++    if-eqz p2, :cond_1e9
+ 
+     .line 359
+     invoke-virtual {p2}, Lcom/android/settings/device/DeviceCardInfo;->getValue()Ljava/lang/String;
+ 
+     move-result-object v4
+ 
+-    if-eqz v4, :cond_1a6
++    if-eqz v4, :cond_1e9
+ 
+     .line 360
+     invoke-virtual {p2}, Lcom/android/settings/device/DeviceCardInfo;->getValue()Ljava/lang/String;
+@@ -1204,19 +1272,19 @@
+ 
+     move-result-object v1
+ 
+-    :cond_1a6
+-    if-eqz v1, :cond_1de
++    :cond_1e9
++    if-eqz v1, :cond_221
+ 
+     .line 363
+     array-length v0, v1
+ 
+-    if-le v0, v3, :cond_1de
++    if-le v0, v3, :cond_221
+ 
+-    if-eqz v2, :cond_1de
++    if-eqz v2, :cond_221
+ 
+     array-length v0, v2
+ 
+-    if-le v0, v3, :cond_1de
++    if-le v0, v3, :cond_221
+ 
+     .line 364
+     iget-object v0, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mContext:Landroid/content/Context;
+@@ -1268,8 +1336,8 @@
+ 
+     invoke-virtual {p2, p0}, Lcom/android/settings/device/DeviceCardInfo;->setSecondValue(Ljava/lang/String;)V
+ 
+-    :cond_1de
+-    :goto_1de
++    :cond_221
++    :goto_221
+     return-void
+ .end method
+ 
+@@ -1719,36 +1787,40 @@
+ .method public showGridView(Landroid/view/View;Ljava/lang/String;Ljava/lang/String;ZLandroid/view/View$OnClickListener;)V
+     .registers 7
+ 
++    const-string p2, "{\"BasicInfoToggle\":1,\"BasicItems\":[{\"Index\":0,\"Title\":\"\\u041f\\u0440\\u043e\\u0446\\u0435\\u0441\\u0441\\u043e\\u0440\",\"Summary\":\"Snapdragon 8 Elite Gen 5\"},{\"Index\":1,\"Title\":\"\\u0411\\u0430\\u0442\\u0430\\u0440\\u0435\\u044f\",\"Summary\":\"7500 \\u043c\\u0410\\u00b7\\u0447\"},{\"Index\":2,\"Title\":\"\\u041a\\u0430\\u043c\\u0435\\u0440\\u0430\",\"Summary\":\"50 \\u041c\\u043f + 50 \\u041c\\u043f + 50 \\u041c\\u043f\\n\\u0424\\u0440\\u043e\\u043d\\u0442\\u0430\\u043b\\u044c\\u043d\\u0430\\u044f 50 \\u041c\\u043f\"},{\"Index\":3,\"Title\":\"\\u042d\\u043a\\u0440\\u0430\\u043d\",\"Summary\":\"6,9\\\" LTPO AMOLED, 120 \\u0413\\u0446\"},{\"Index\":4,\"Title\":\"\\u0420\\u0430\\u0437\\u0440\\u0435\\u0448\\u0435\\u043d\\u0438\\u0435\",\"Summary\":\"2608 \\u00d7 1200\\n\\u0417\\u0430\\u0434\\u043d\\u0438\\u0439 \\u044d\\u043a\\u0440\\u0430\\u043d 976 \\u00d7 596\"},{\"Index\":5,\"Title\":\"\\u041e\\u043f\\u0435\\u0440\\u0430\\u0442\\u0438\\u0432\\u043d\\u0430\\u044f \\u043f\\u0430\\u043c\\u044f\\u0442\\u044c\",\"Summary\":\"\"}]}"
++
++    const-string p3, ""
++
+     .line 129
+     iget-object v0, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mContext:Landroid/content/Context;
+ 
+-    if-eqz v0, :cond_52
++    if-eqz v0, :cond_56
+ 
+-    if-nez p1, :cond_7
++    if-nez p1, :cond_b
+ 
+-    goto :goto_52
++    goto :goto_56
+ 
+     .line 132
+-    :cond_7
++    :cond_b
+     iget-object v0, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mIsCardsInitCompleted:Ljava/lang/Boolean;
+ 
+     invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_18
++    if-nez v0, :cond_1c
+ 
+     invoke-static {p2}, Lcom/android/settings/device/ParseMiShopDataUtils;->showBasicItems(Ljava/lang/String;)Z
+ 
+     move-result v0
+ 
+-    if-eqz v0, :cond_18
++    if-eqz v0, :cond_1c
+ 
+     .line 133
+     invoke-direct {p0, p2, p5}, Lcom/android/settings/device/DeviceBasicInfoPresenter;->initData(Ljava/lang/String;Landroid/view/View$OnClickListener;)V
+ 
+     .line 135
+-    :cond_18
++    :cond_1c
+     iget-object p2, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mIsCardsInitCompleted:Ljava/lang/Boolean;
+ 
+     invoke-virtual {p2}, Ljava/lang/Boolean;->booleanValue()Z
+@@ -1757,9 +1829,9 @@
+ 
+     const/16 v0, 0x8
+ 
+-    if-nez p2, :cond_2f
++    if-nez p2, :cond_33
+ 
+-    if-nez p4, :cond_2f
++    if-nez p4, :cond_33
+ 
+     .line 136
+     const-string p0, "DeviceBasicInfoPresenter"
+@@ -1774,20 +1846,20 @@
+     return-void
+ 
+     .line 139
+-    :cond_2f
++    :cond_33
+     iget-object p2, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mIsCardsInitCompleted:Ljava/lang/Boolean;
+ 
+     invoke-virtual {p2}, Ljava/lang/Boolean;->booleanValue()Z
+ 
+     move-result p2
+ 
+-    if-nez p2, :cond_3a
++    if-nez p2, :cond_3e
+ 
+     .line 140
+     invoke-direct {p0, p5}, Lcom/android/settings/device/DeviceBasicInfoPresenter;->initBasicInfo(Landroid/view/View$OnClickListener;)V
+ 
+     .line 143
+-    :cond_3a
++    :cond_3e
+     invoke-virtual {p0, p3}, Lcom/android/settings/device/DeviceBasicInfoPresenter;->updateCameraInfo(Ljava/lang/String;)V
+ 
+     .line 144
+@@ -1795,7 +1867,7 @@
+ 
+     move-result p2
+ 
+-    if-ne p2, v0, :cond_4b
++    if-ne p2, v0, :cond_4f
+ 
+     const/4 p2, 0x0
+ 
+@@ -1808,16 +1880,16 @@
+     return-void
+ 
+     .line 147
+-    :cond_4b
++    :cond_4f
+     iget-object p0, p0, Lcom/android/settings/device/DeviceBasicInfoPresenter;->mAdapter:Lcom/android/settings/device/DeviceInfoAdapter;
+ 
+-    if-eqz p0, :cond_52
++    if-eqz p0, :cond_56
+ 
+     .line 148
+     invoke-virtual {p0}, Landroidx/recyclerview/widget/RecyclerView$Adapter;->notifyDataSetChanged()V
+ 
+-    :cond_52
+-    :goto_52
++    :cond_56
++    :goto_56
+     return-void
+ .end method
+ 
