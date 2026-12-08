@@ -173,9 +173,13 @@ def build_all(a):
     if a.links:
         for line in open(a.links, encoding='utf-8-sig'):
             line = line.strip()
-            m = re.fullmatch(r'(/[A-Za-z0-9_./+@-]+) -> (/[A-Za-z0-9_./+@-]+)(?: \[.*\])?', line)
-            if m and m.group(1).startswith('/system_ext/'):
-                links.append(m.groups())
+            # accepts "/system_ext/a/b -> /t" and report.ps1's "system_ext\a\b -> /t [System]"
+            m = re.fullmatch(r'(/?[A-Za-z0-9_./\\+@-]+) -> (/[A-Za-z0-9_./+@-]+)(?: \[.*\])?', line)
+            if not m:
+                continue
+            src = '/' + m.group(1).replace('\\', '/').lstrip('/')
+            if src.startswith('/system_ext/'):
+                links.append((src, m.group(2)))
     apks = []
     for spec in a.apk or []:
         name, rel, path, oks = spec.split('|')

@@ -11,11 +11,14 @@ images\\init_boot_ksu.img instead of the stock kernel (keeps KernelSU), format p
 (1 = format, 0 = keep data), a list of super images with dates + confirmation,
 and a stop without reboot if vbmeta or super fails.
 
-usage: make_install_rw.py <author INSTALL_CLEAN.bat> <out dir>
+usage: make_install_rw.py <author INSTALL_CLEAN.bat> <out dir> [--reboot-recovery]
+  --reboot-recovery: the RW installer ends in recovery (flash the symlink-fix zip there,
+                     before the first boot of the new image) instead of rebooting to system
 """
 import os, re, sys
 
 src, outdir = sys.argv[1], sys.argv[2]
+to_recovery = '--reboot-recovery' in sys.argv[3:]
 L = open(src, 'rb').read().decode('ascii').replace('\r\n', '\n').split('\n')
 i3 = next(i for i, l in enumerate(L) if l.startswith('echo [3/4]'))
 i4 = next(i for i, l in enumerate(L) if l.startswith('echo [4/4]'))
@@ -135,6 +138,9 @@ echo.
 %fastboot% set_active a
 '''
 
+TAIL_REC = TAIL.replace('%fastboot% reboot\n', '%fastboot% reboot recovery\n').replace(
+    'echo     INSTALLATION COMPLETED. The phone reboots now.',
+    'echo     INSTALLATION COMPLETED. The phone reboots to RECOVERY now:\necho     flash the links-fix zip there, then Reboot - System.')
 rw = TOP + '\ntitle INSTALL CLEAN RW (RW super)\ncolor 0b\n\nif not exist "%fastboot%" (\n    echo [ERROR] %fastboot% not found!\n    goto fail\n)\n' + LIST + r'''if exist "images\super_new.img" set super=images\super_new.img
 if not defined super if defined orig if exist "images\super_sparse.img" set super=images\super_sparse.img
 if not defined super if exist "E:\super_new.img" set super=E:\super_new.img
@@ -151,7 +157,7 @@ if /i not "%conf%"=="y" (
     echo Cancelled. Nothing was flashed.
     goto fail
 )
-''' + KSU + WAIT + fwtxt + superflash('RW') + TAIL
+''' + KSU + WAIT + fwtxt + superflash('RW') + (TAIL_REC if to_recovery else TAIL)
 
 orig = TOP + '\ntitle INSTALL CLEAN ORIGINAL (rollback)\ncolor 0e\n\nif not exist "%fastboot%" (\n    echo [ERROR] %fastboot% not found!\n    goto fail\n)\n' + LIST + r'''if not defined orig (
     echo [ERROR] Original super not found: need images\*old*.img
