@@ -10,6 +10,8 @@ here; the user has them, e.g. `hos4_ALL_REPACK.zip`).
 | `report.ps1` | run in the Kitchen project folder after unpacking: md5 of the 8 modded files, debloat targets present, image sizes, folder sizes (in4k) for ext4 sizing, every broken "!<symlink>" file |
 | `build_recovery.py` | builds the recovery zips: `all` (symlinks from report + md5-guarded APKs), `logo-install`, `logo-remove` |
 | `make_install_rw.py` | from the author's `INSTALL_CLEAN.bat` makes `INSTALL_CLEAN_RW.bat` / `INSTALL_CLEAN_ORIGINAL.bat` (vbmeta without flags, KSU boot, keep/format data) |
+| `make_update_rw.py` | from the author's `UPDATE_DIRTY.bat` makes `UPDATE_DIRTY_RW.bat` (keep data, RW super, KSU boot, custom recovery kept, ends in recovery) |
+| `bootimg.py` | boot / init_boot / vendor_boot v3/v4 without magiskboot: `info` (kernel release, root marks in kernel/ramdisk, OS patch, AVB footer, vendor modules' vermagic), `swap` (new stock boot + the rooted kernel; `--reproduce` old stock must rebuild the phone's boot byte for byte first) |
 | `swap_entry.py` | replaces one entry of an APK keeping 16 KB alignment of the rest |
 
 PowerKeeper / MISettings: `../ryu_hz/build.py`. Settings icons + Wi-Fi: `../hyperos_settings_icons`.
