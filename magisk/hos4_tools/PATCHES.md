@@ -45,8 +45,10 @@ Every build is checked by baksmali-diffing old vs new dex: only the patched meth
    until the longer side ≤ 1024, decode, `setImageBitmap`; whole block in
    `try/catch Throwable` → on any error the port logo stays.
 
-## PowerKeeper.apk (`/system_ext/app/PowerKeeper/`) — v5
-Scripted: `../ryu_hz/build.py` (`patch_powerkeeper_smali`):
+## PowerKeeper.apk (`/system_ext/app/PowerKeeper/`) — v6
+Scripted: `../ryu_hz/build.py` (`patch_powerkeeper_smali`). v6 adds `instant_table_sync`: a ContentObserver on
+`highRefreshRateTable` reloads the table into `mCustomApps` after every change (switch works at once),
+the 5 seeding inserts of Xiaomi's default 60 Hz apps are removed. v5:
 merged top-app map (every app below 120 Hz is uncapped except camera / in-call / phone /
 telecom), cloud video lists neutralised in `getPkgCookie`, `notifySFIChange` and the
 fps-setting checks of `onForegroundChanged` (YouTube stayed 60 Hz because of `mVideoApps`),
@@ -58,6 +60,7 @@ and `force_custom_switch`: `parseCustomModeSwitchFromDb` always uses
 Scripted in the same `build.py` (refresh-rate fragment: the list item in smart mode).
 
 ## MIUISystemUIPlugin.apk (`/product/app/MIUISystemUIPlugin/`) — power menu
+Sources: `plugin_patches/` (smali of the new classes and patched methods, icons, resource values).
 Neither framework has `IStatusBarService.reboot(int)`; recovery / fastboot go through the
 plugin process (uid system, REBOOT permission):
 * `MiuiGlobalActionsDialog.doReboot`: intent flags `0x10000020`; starts a new thread running
@@ -78,6 +81,8 @@ plugin process (uid system, REBOOT permission):
   (`support_screen_enhance_engine`, `support_AI_display`, …) = true.
 * `/product/etc/build.prop`: `debug.config.media.video.ais.support=true`,
   `debug.config.media.video.frc.support=true`.
+* `/odm/etc/camera/popsicle/bokehsettings.json`: `stylizationTypeMask` 6 → 14 in the back and wide
+  sections (front 0 untouched) → third camera style ORIG. Module: `../hos_cam_orig/`.
 * `/odm/etc/audio_policy_engine_stream_volumes_mi.xml`: user's EU-unlocked curves
   (md5 f8ef355a…); odm must be rebuilt as EROFS lz4hc (max level) — it came out smaller.
 * `/system_ext/priv-app/Helper/Helper.apk`: the port author's toolbox (just replaced).
