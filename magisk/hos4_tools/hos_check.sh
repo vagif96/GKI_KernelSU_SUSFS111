@@ -37,6 +37,15 @@ chk popsicle /product/etc/device_features/popsicle.xml 535d757b38a5a3760f0d117f9
 chk buildprop /product/etc/build.prop fa39e112a38287e68f2ce35ab1e3c1cd 96e93fbecb677f9c11084a2da3e16423
 chk audio /odm/etc/audio_policy_engine_stream_volumes_mi.xml f8ef355ae45dd74e3904a90ffb3d18b2 5828292ff6c33c9976a5fde13e3081da
 chk camera /odm/etc/camera/popsicle/bokehsettings.json 81b4eb8586912013be1e05b6fd95bb14 034b458b0a7b3d59aaafc65dbc54023d
+echo "-- app versions"
+for pk in com.android.settings com.miui.powerkeeper com.xiaomi.misettings miui.systemui.plugin com.android.camera; do
+  v=$(dumpsys package "$pk" 2>/dev/null | grep -m2 -e versionName -e 'versionCode=' | tr -s ' \n' ' ')
+  echo "$pk:$v"
+done
+echo "-- app dirs"
+for d in /system_ext/priv-app/Settings /system_ext/app/PowerKeeper /product/priv-app/MISettings /product/app/MIUISystemUIPlugin; do
+  echo "[$d]"; ls -laR "$d" 2>&1 | grep -v -e '^total' -e '^$' | cut -c1-140
+done
 echo "-- extra"
 echo "PK oat dir: $(ls -d /system_ext/app/PowerKeeper/oat 2>/dev/null || echo none)"
 echo "symlinks in system_ext: $(find /system_ext -type l 2>/dev/null | wc -l) (ours: 49)"
