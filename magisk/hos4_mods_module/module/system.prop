@@ -1,0 +1,3 @@
+# AI image processing (SR / MEMC) - same 2 lines we added to product build.prop
+debug.config.media.video.ais.support=true
+debug.config.media.video.frc.support=true

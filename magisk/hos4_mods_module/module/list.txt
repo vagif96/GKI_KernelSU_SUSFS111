@@ -1,0 +1,7 @@
+# name | target | stock md5 | stock size | mod md5 | file in module | hide dir (stock oat)
+Settings|/system_ext/priv-app/Settings/Settings.apk|9380569b16594145221a1b31264b0a07|185137061|7bd0237c34c5375ef8b390465d09f662|files/Settings.apk|
+PowerKeeper|/system_ext/app/PowerKeeper/PowerKeeper.apk|b3c8cdeed7525a45fb7991ce847b756d|10587399|95e85998a4cd2c4bfa05e7bae6781854|files/PowerKeeper.apk|/system_ext/app/PowerKeeper/oat
+MISettings|/product/priv-app/MISettings/MISettings.apk|6861633d8628a45f492ff35430e84c76|28053954|107448df7ffadd9e6b9e1cab84882c12|files/MISettings.apk|/product/priv-app/MISettings/oat
+PowerMenu|/product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk|911dd461e675d81d2f7d4f5953585f3e|25451399|442d79f2c8327526fa9b3997c2f60ffb|files/MIUISystemUIPlugin.apk|
+AI-popsicle|/product/etc/device_features/popsicle.xml|d3fb79c4947384e07d8d577507f55a91|0|535d757b38a5a3760f0d117f9efc94e7|files/popsicle.xml|
+Audio-BT|/odm/etc/audio_policy_engine_stream_volumes_mi.xml|5828292ff6c33c9976a5fde13e3081da|0|f8ef355ae45dd74e3904a90ffb3d18b2|files/audio_policy_engine_stream_volumes_mi.xml|
