@@ -1,8 +1,10 @@
 #!/system/bin/sh
 # After a firmware update: are our mods still on the phone?
 # Run:  adb push hos_check.sh /sdcard/   then   adb shell "su -c 'sh /sdcard/hos_check.sh'"
-# Result is printed and saved to /sdcard/hos_check.txt
-OUT=/sdcard/hos_check.txt
+# Result is printed and saved to /sdcard/hos_check.txt (or $OUT)
+# On the phone without a PC: install hos_check_KSU.zip in the root manager -> "Action" button.
+export PATH=/system/bin:/system/xbin:/vendor/bin:$PATH
+OUT=${OUT:-/sdcard/hos_check.txt}
 
 chk() { # name path mod_md5 [stock_md5 ...]
   n=$1; p=$2; mod=$3; shift 3

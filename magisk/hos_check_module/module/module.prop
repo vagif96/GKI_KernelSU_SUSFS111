@@ -1,0 +1,6 @@
+id=hos_check
+name=HOS check (проверка модов)
+version=v1
+versionCode=1
+author=hos4
+description=Ничего не меняет в системе. Кнопка «Действие» (и сама установка) проверяет, на месте ли моды, и сохраняет отчёт в Download/hos_check.txt. После проверки модуль можно удалить.
