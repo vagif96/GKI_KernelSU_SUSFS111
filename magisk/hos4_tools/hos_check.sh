@@ -34,15 +34,18 @@ echo "-- mods (MOD ok / STOCK (mod lost) / CHANGED = new file from the update)"
 chk Settings /system_ext/priv-app/Settings/Settings.apk 7bd0237c34c5375ef8b390465d09f662 9380569b16594145221a1b31264b0a07
 chk PowerKeep /system_ext/app/PowerKeeper/PowerKeeper.apk 95e85998a4cd2c4bfa05e7bae6781854 b3c8cdeed7525a45fb7991ce847b756d
 chk MISettings /product/priv-app/MISettings/MISettings.apk 107448df7ffadd9e6b9e1cab84882c12 6861633d8628a45f492ff35430e84c76
-chk PowerMenu /product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk 442d79f2c8327526fa9b3997c2f60ffb 911dd461e675d81d2f7d4f5953585f3e
+chk PowerMenu /product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk 5b20ba4144f2f67b8a78f60b8f8375e7 911dd461e675d81d2f7d4f5953585f3e
 chk popsicle /product/etc/device_features/popsicle.xml 535d757b38a5a3760f0d117f9efc94e7 d3fb79c4947384e07d8d577507f55a91
-chk buildprop /product/etc/build.prop fa39e112a38287e68f2ce35ab1e3c1cd 96e93fbecb677f9c11084a2da3e16423
+chk buildprop /product/etc/build.prop 3d6458b9e7da5eec067446fcdfdd82ba df41806eaf77c8f5fd3222e1cde945b5
 chk audio /odm/etc/audio_policy_engine_stream_volumes_mi.xml f8ef355ae45dd74e3904a90ffb3d18b2 5828292ff6c33c9976a5fde13e3081da
 chk camera /odm/etc/camera/popsicle/bokehsettings.json 81b4eb8586912013be1e05b6fd95bb14 034b458b0a7b3d59aaafc65dbc54023d
 echo "-- app versions"
 for pk in com.android.settings com.miui.powerkeeper com.xiaomi.misettings miui.systemui.plugin com.android.camera; do
   v=$(dumpsys package "$pk" 2>/dev/null | grep -m2 -e versionName -e 'versionCode=' | tr -s ' \n' ' ')
-  echo "$pk:$v"
+  c=$(dumpsys package "$pk" 2>/dev/null | grep -m1 'codePath=' | tr -d ' ')
+  u=$(dumpsys package "$pk" 2>/dev/null | grep -m1 -c UPDATED_SYSTEM_APP)
+  [ "$u" = "1" ] && u=" DATA-UPDATE (overrides the system file)" || u=""
+  echo "$pk:$v $c$u"
 done
 echo "-- app dirs"
 for d in /system_ext/priv-app/Settings /system_ext/app/PowerKeeper /product/priv-app/MISettings /product/app/MIUISystemUIPlugin; do
