@@ -1,0 +1,6 @@
+id=hos_boost_charge
+name=Boost charging always on (100 W MAX)
+version=v1
+versionCode=1
+author=hos4
+description=Keeps HyperOS boost charging on (100 W MAX) without the toolbox being open: key_fast_charge_enabled=1 after boot, on every plug/unplug and every 20 s while charging. Turn the module off in the root manager to stop it (works without reboot). Action button: status and log.
