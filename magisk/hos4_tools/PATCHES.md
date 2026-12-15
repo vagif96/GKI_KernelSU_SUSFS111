@@ -46,7 +46,7 @@ Every build is checked by baksmali-diffing old vs new dex: only the patched meth
    `try/catch Throwable` → on any error the port logo stays.
 
 ## PowerKeeper.apk (`/system_ext/app/PowerKeeper/`) — v6
-Scripted: `../ryu_hz/build.py` (`patch_powerkeeper_smali`). v6 adds `instant_table_sync`: a ContentObserver on
+Scripted: `../hos_hz/build.py` (`patch_powerkeeper_smali`). v6 adds `instant_table_sync`: a ContentObserver on
 `highRefreshRateTable` reloads the table into `mCustomApps` after every change (switch works at once),
 the 5 seeding inserts of Xiaomi's default 60 Hz apps are removed. v5:
 merged top-app map (every app below 120 Hz is uncapped except camera / in-call / phone /

@@ -14,7 +14,7 @@ here; the user has them, e.g. `hos4_ALL_REPACK.zip`).
 | `bootimg.py` | boot / init_boot / vendor_boot v3/v4 without magiskboot: `info` (kernel release, root marks in kernel/ramdisk, OS patch, AVB footer, vendor modules' vermagic), `swap` (new stock boot + the rooted kernel; `--reproduce` old stock must rebuild the phone's boot byte for byte first) |
 | `swap_entry.py` | replaces one entry of an APK keeping 16 KB alignment of the rest |
 
-PowerKeeper / MISettings: `../ryu_hz/build.py`. Settings icons + Wi-Fi: `../hyperos_settings_icons`.
+PowerKeeper / MISettings: `../hos_hz/build.py`. Settings icons + Wi-Fi: `../hyperos_settings_icons`.
 Status, md5s and decisions: `../TRACKER_17PROMAX.md`.
 
 ## Settings mod on a new port version (done for v2.8)
@@ -24,5 +24,5 @@ baksmali both, `diff -rq`; androguard resource table compare), move the mod over
    (`patch -p1` inside the smali tree), copy `DeviceBatteryInfo.smali` to
    `com/android/settings/device/`, smali `--api 28`.
 2. `transplant_settings.py --base <new Settings.apk> --donor <Settings v8> --classes3 <dex> --out …`
-   (arsc + 3 xml + 39 icons from the donor, `ryu_` prefixes renamed in place).
+   (arsc + 3 xml + 39 icons from the donor, old prefixes renamed in place).
 `settings_patches/icons/` keeps the 39 compiled icon drawables (framework-only references).

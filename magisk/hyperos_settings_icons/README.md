@@ -3,11 +3,11 @@
 KernelSU / KSU Next / Magisk module: HyperOS-style icons (coloured squircle + white
 glyph) in **Settings → Additional settings** (`xml/other_personal_settings`).
 
-Unlike `ryu_settings_icons` it is **not built for one firmware**: the Settings.apk
+Unlike `hos_settings_lib` it is **not built for one firmware**: the Settings.apk
 of the phone is patched on the phone, at install time, by a small static arm64
 program (`bin/ryu_patch`, Go source in `patcher/`).  Tested against the Xiaomi 17
-Pro Max (ProjectRyu 3.0) Settings.apk: the result is identical to the verified
-`ryu_settings_icons` build.  Meant for other HyperOS 3 phones (e.g. POCO F5).
+Pro Max Settings.apk: the result is identical to the verified
+`hos_settings_lib` build.  Meant for other HyperOS 3 phones (e.g. POCO F5).
 
 ## What the patcher changes
 
@@ -27,7 +27,7 @@ changed.
 
 Wi-Fi → Advanced → Saved networks opens the stock Android screen
 (`Settings$SavedAccessPointsSettingsActivity`: details, QR sharing, forget/connect
-for every saved network), as `ryu_settings_icons --stock-saved-wifi` does
+for every saved network), as `hos_settings_lib --stock-saved-wifi` does
 (`patcher/wifi.go`).  The three Compose items of the network details page are put
 into hidden categories (a ComposeView crashes inside the miuix activity).  If the
 firmware lacks the activity or the screens differ, this part is skipped and only
@@ -37,7 +37,7 @@ and reinstall the module.
 ## Optional: per-app refresh rate in the adaptive mode
 
 `python3 build.py --powerkeeper PowerKeeper.apk --misettings MiSettings.apk` adds two
-prebuilt parts made by `../ryu_hz` from the target phone's APKs (`parts/powerkeeper`,
+prebuilt parts made by `../hos_hz` from the target phone's APKs (`parts/powerkeeper`,
 `parts/misettings`): Xiaomi's "Apps using high refresh rate" screen is shown also in
 the "Default (recommended)" mode, and apps switched off there run at 60 Hz.
 `service.sh` sets PowerKeeper's misc `custom_switch` = `{"fucSwitch":"true"}` (enables the
@@ -69,7 +69,7 @@ turns this part off.
   after a firmware update the new Settings.apk is patched again automatically;
 * `service.sh` compiles Settings once (speed-profile) 3 minutes after boot.
 
-Refuses to install next to `ryu_tweaks` / `ryu_other_settings_icons` (they patch
+Refuses to install next to the older tweak / icon modules (they patch
 the same file).  Remove the module and reboot to undo.  If something goes wrong
 during boot, KernelSU safe mode (volume down several times) disables modules.
 
@@ -79,4 +79,4 @@ during boot, KernelSU safe mode (volume down several times) disables modules.
 python3 build.py        # needs go, java, node/npm; -> out/hyperos_settings_icons-v1.0.zip
 ```
 
-Icons per key: `../ryu_settings_icons/icons.py` + `EXTRA` in `build.py`.
+Icons per key: `../hos_settings_lib/icons.py` + `EXTRA` in `build.py`.

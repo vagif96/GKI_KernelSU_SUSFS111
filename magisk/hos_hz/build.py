@@ -49,7 +49,7 @@ import sys
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "ryu_settings_icons"))
+sys.path.insert(0, os.path.join(HERE, "..", "hos_settings_lib"))
 import apk_patch  # noqa: E402
 
 APKTOOL_URL = "https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar"

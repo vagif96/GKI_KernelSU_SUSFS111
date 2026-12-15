@@ -16,7 +16,7 @@ alignment: .so 16 KB, other stored entries 4 B; the base's signing block is kept
 import argparse, os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'ryu_settings_icons'))
+sys.path.insert(0, os.path.join(HERE, '..', 'hos_settings_lib'))
 import apk_patch  # noqa: E402
 
 XMLS = ['res/xml/other_personal_settings.xml', 'res/xml/wifi_configure_settings.xml',

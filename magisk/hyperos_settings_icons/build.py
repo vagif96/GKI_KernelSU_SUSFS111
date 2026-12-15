@@ -10,7 +10,7 @@ Contents of the module:
 
 Usage: python3 build.py [--out DIR]
 Needs: go, java (aapt2 from apktool), node+npm (@mdi/js).  Uses the helpers of
-../ryu_settings_icons/build.py.
+../hos_settings_lib/build.py.
 """
 import argparse
 import os
@@ -20,7 +20,7 @@ import sys
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "ryu_settings_icons"))
+sys.path.insert(0, os.path.join(HERE, "..", "hos_settings_lib"))
 import build as sib  # noqa: E402
 from icons import ICONS, BLUE, GRAY, GREEN, ORANGE, PURPLE, RED, TEAL, YELLOW  # noqa: E402
 
@@ -121,7 +121,7 @@ def main():
     if a.powerkeeper and a.misettings:
         h_out = os.path.join(work, "hz_out")
         shutil.rmtree(h_out, ignore_errors=True)
-        sib.run([sys.executable, os.path.join(HERE, "..", "ryu_hz", "build.py"), "--powerkeeper", a.powerkeeper,
+        sib.run([sys.executable, os.path.join(HERE, "..", "hos_hz", "build.py"), "--powerkeeper", a.powerkeeper,
                  "--misettings", a.misettings, "--out", h_out, "--work", os.path.join(work, "hz")])
         info = {l.split()[0]: dict(kv.split("=") for kv in l.split(" :: ")[0].split()[1:3])
                 for l in open(os.path.join(h_out, "info.txt"))}
