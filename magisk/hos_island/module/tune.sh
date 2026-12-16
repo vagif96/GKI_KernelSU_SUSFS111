@@ -16,12 +16,14 @@ num() { case "$1" in ''|*[!0-9]*) echo "$2" ;; *) echo "$1" ;; esac; }
 island() { num "$(settings get system $K 2>/dev/null)" 6; }
 icons() { num "$(settings get system $SK 2>/dev/null)" 0; }
 ov_on() { cmd overlay list com.android.systemui 2>/dev/null | grep -qF "[x] $OVID"; }
+# (Android 16: "fabricate" has no --user option, it always works for the system user)
 set_icons() {
   if [ "$1" -gt 0 ]; then
     v=$(printf '0x%x' $(( ($1 * 2) << 8 | 1 )))
-    cmd overlay fabricate --user 0 --target com.android.systemui --name $OV \
-      com.android.systemui:dimen/status_bar_padding_bottom 0x05 $v || return 1
-    cmd overlay enable --user 0 $OVID || return 1
+    out=$(cmd overlay fabricate --target com.android.systemui --name $OV \
+      com.android.systemui:dimen/status_bar_padding_bottom 0x05 $v 2>&1) || { ERR="fabricate: $out"; return 1; }
+    out=$(cmd overlay enable --user 0 $OVID 2>&1) || { ERR="enable: $out"; return 1; }
+    ov_on || { ERR="not enabled: $(cmd overlay list com.android.systemui 2>&1 | grep -F "$OV")"; return 1; }
   else
     cmd overlay disable --user 0 $OVID >/dev/null 2>&1
   fi
@@ -44,7 +46,7 @@ case "$1" in
     i=$(num "$2" x); c=$(num "$3" x)
     { [ "$i" = x ] || [ "$c" = x ] || [ "$i" -gt $MAX ] || [ "$c" -gt $MAX ]; } && { echo "error=bad value"; exit 1; }
     settings put system $K "$i"
-    set_icons "$c" || { echo "error=overlay"; exit 2; }
+    set_icons "$c" || { echo "error=overlay"; echo "detail=$(echo "$ERR" | tr '\n' ' ' | cut -c1-300)"; log "menu: icons overlay failed: $ERR"; exit 2; }
     log "menu: island $i dp, icons $c dp"
     echo "island=$i"; echo "icons=$c" ;;
   restart)
@@ -58,6 +60,8 @@ case "$1" in
   boot)
     # the overlay normally survives a reboot; put it back if Android dropped it
     c=$(icons)
-    if [ "$c" -gt 0 ] && ! ov_on; then set_icons "$c" && log "boot: icons overlay restored ($c dp)"; fi ;;
+    if [ "$c" -gt 0 ] && ! ov_on; then
+      if set_icons "$c"; then log "boot: icons overlay restored ($c dp)"; else log "boot: icons overlay failed: $ERR"; fi
+    fi ;;
   *) echo "usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot"; exit 1 ;;
 esac

@@ -128,7 +128,7 @@ async function load() {
   S.island = clamp(+o.island); S.icons = clamp(+o.icons); S.appliedIsland = S.island;
   S.link = S.icons === 0 || S.icons === S.island;
   $('state').textContent = PLUGIN[o.plugin] || PLUGIN.off;
-  $('calc').textContent = nice(o.calc) || 'ещё не было (появится, когда покажется остров)';
+  $('calc').textContent = nice(o.calc) || 'нет в журнале (он короткий) — нажми «Перезапустить панель» ниже';
   render();
 }
 
@@ -137,7 +137,7 @@ async function apply(island, icons) {
   btns.forEach(b => b.disabled = true);
   say('Применяю…');
   const r = await sh(`sh ${MOD}/tune.sh set ${island} ${icons}`);
-  if (r.errno !== 0) { say('Не получилось: ' + (kv(r.stdout).error || r.stderr || r.errno), 'err'); btns.forEach(b => b.disabled = false); return; }
+  if (r.errno !== 0) { const o = kv(r.stdout); say('Не получилось: ' + (o.error || r.stderr || r.errno) + (o.detail ? '\n' + o.detail : ''), 'err'); btns.forEach(b => b.disabled = false); return; }
   if (island !== S.appliedIsland) {
     say('Значки применены. Перезапускаю панель для острова (2–5 с)…');
     const q = kv((await sh(`sh ${MOD}/tune.sh restart`)).stdout);
