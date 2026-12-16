@@ -35,25 +35,30 @@ if [ -d /data/adb/modules/hos_island_tune ]; then
   touch /data/adb/modules/hos_island_tune/remove
   ui_print "- Старый модуль hos_island_tune удалится при перезагрузке."
 fi
-# apply right now: restart SystemUI, watch 30 s - if it keeps crashing, put the old plugin back
+old=$(sui_crashes)
+if [ "$old" -gt 0 ]; then
+  save_crash "install: SystemUI crashes already in the log"
+  ui_print "- В журнале падений есть прошлые падения SystemUI ($old) - сохранил в Загрузки/hos_island_crash.txt."
+fi
+# apply right now: restart SystemUI and watch 30 s; only real crashes (crash log) roll it back
 p=$(pidof com.android.systemui)
 if [ -n "$p" ] && ! sui_loaded; then
   ui_print "- Перезапускаю SystemUI (панель мигнёт), проверяю 30 с..."
   kill "$p"
-  n=0; t=0; last=""
+  t=0; n=0
   while [ $t -lt 30 ]; do
     sleep 2; t=$((t + 2))
-    q=$(pidof com.android.systemui)
-    [ -z "$q" ] && continue
-    if [ -z "$last" ]; then last=$q; continue; fi
-    [ "$q" != "$last" ] && { n=$((n + 1)); last=$q; }
+    n=$(( $(sui_crashes) - old ))
+    [ $n -ge 2 ] && break
   done
   if [ $n -ge 2 ]; then
+    save_crash "install: SystemUI crashed $n times with plugin v2"
     restore_orig; r=$?
     kill "$(pidof com.android.systemui)" 2>/dev/null
-    abort "! SystemUI падал с новым плагином - вернул старый (код $r). Напиши мне."
+    abort "! SystemUI упал $n раза с новым плагином - вернул старый (код $r). Пришли Загрузки/hos_island_crash.txt."
   fi
-  if sui_loaded; then ui_print "- SystemUI загрузил новый плагин: остров уже поднят на $(settings get system $K | sed 's/null/6/') dp."
+  [ $n = 1 ] && { save_crash "install: 1 SystemUI crash"; ui_print "! SystemUI один раз упал - записал в Загрузки/hos_island_crash.txt, пришли мне."; }
+  if sui_loaded; then ui_print "- SystemUI загрузил новый плагин: остров поднят на $(settings get system $K | sed 's/null/6/') dp."
   else ui_print "- SystemUI ещё не взял новый файл - подействует после перезагрузки."; fi
 fi
 ui_print "- Перезагрузи телефон, чтобы заработала кнопка «Действие»:"

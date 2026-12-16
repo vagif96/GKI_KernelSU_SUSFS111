@@ -64,6 +64,15 @@ restore_orig() {
   prod_done; clear_caches
   return $r
 }
+# real SystemUI crashes in Android's crash log (Java FATAL and native); a restart by the toolbox,
+# LSPosed etc. or an old process still exiting is NOT a crash
+DL=/data/media/0/Download
+sui_crashes() { logcat -d -b crash 2>/dev/null | grep -cE 'Process: com\.android\.systemui, PID|>>> com\.android\.systemui <<<'; }
+save_crash() {
+  f=$DL/hos_island_crash.txt
+  { echo "== $(date) $1"; logcat -d -b crash 2>/dev/null | grep -B3 -A45 -E 'Process: com\.android\.systemui, PID|>>> com\.android\.systemui <<<' | tail -n 150; } >> "$f" 2>&1
+  chown 1023:1023 "$f" 2>/dev/null; chmod 0664 "$f"; chcon u:object_r:media_rw_data_file:s0 "$f" 2>/dev/null
+}
 # inode of the plugin file SystemUI has loaded vs. the file in /product now
 sui_loaded() {
   p=$(pidof com.android.systemui); [ -n "$p" ] || return 1

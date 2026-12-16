@@ -13,7 +13,8 @@ if [ "$c" = "$NEW" ] && sui_loaded; then
 elif [ "$c" = "$NEW" ]; then
   echo "! Плагин v2 в /product, но SystemUI его ещё не загрузил - перезагрузи телефон."
 elif [ -f "$MODDIR/crashed" ]; then
-  echo "! SystemUI падал с плагином v2 - вернул старый. Напиши мне."
+  echo "! SystemUI падал с плагином v2 - вернул старый."
+  echo "! Пришли мне Загрузки/hos_island_crash.txt."
 else
   echo "! В /product не плагин v2 (${c:-?}). Переустанови модуль."
 fi
@@ -42,14 +43,13 @@ settings put system $K $n
 echo "- Подъём был $cur dp, стал $(settings get system $K) dp (0 = как в стоке)."
 p=$(pidof com.android.systemui)
 if [ -n "$p" ]; then
-  echo tuning > "$MODDIR/tuned_pid"
   kill $p
   echo "- SystemUI перезапускается (панель мигнёт)..."
   i=0
   while [ $i -lt 20 ]; do
     sleep 1; i=$((i + 1))
     q=$(pidof com.android.systemui)
-    [ -n "$q" ] && [ "$q" != "$p" ] && { echo "$q" > "$MODDIR/tuned_pid"; break; }
+    [ -n "$q" ] && [ "$q" != "$p" ] && break
   done
   sleep 6
 fi
