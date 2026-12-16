@@ -3,17 +3,20 @@
 #  island lift: Settings.System hos_island_offset (dp), read by plugin v2 at every island layout
 #  icons lift : fabricated overlay on SystemUI, dimen status_bar_padding_bottom = 2 x lift dp
 #               (status bar contents are centred vertically, so they rise by the lift).
-#               "cmd overlay fabricate" cannot make a dimen (Android 16 takes only integer
+#               "cmd overlay fabricate" cannot make a dimen (Android 16/17 take only integer
 #               types 16..31 there), so frro.jar registers it through the overlay service
-#               (app_process as root); enable/disable is plain "cmd overlay". Value kept in
-#               hos_statusbar_offset. SystemUI applies the new padding after a restart.
+#               (app_process as root); enable/disable is plain "cmd overlay". Owner "android",
+#               not com.android.shell: shell-owned fabricated overlays are wiped at every boot.
+#               Value kept in hos_statusbar_offset. SystemUI applies the padding after a restart.
 # usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot
 MODDIR=${0%/*}
 [ -f "$MODDIR/common.sh" ] || MODDIR=/data/adb/modules/hos_island
 . "$MODDIR/common.sh"
 SK=hos_statusbar_offset
 OV=hos_sbl
-OVID=com.android.shell:$OV
+OWN=android
+OVID=$OWN:$OV
+OLDID=com.android.shell:$OV
 RES=com.android.systemui:dimen/status_bar_padding_bottom
 MAX=20
 num() { case "$1" in ''|*[!0-9]*) echo "$2" ;; *) echo "$1" ;; esac; }
@@ -36,12 +39,15 @@ frro() {
 set_icons() {
   if [ "$1" -gt 0 ]; then
     [ -f "$MODDIR/frro.jar" ] || { ERR="frro.jar missing"; return 1; }
-    out=$(frro set $OV com.android.systemui $RES $(( $1 * 2 )))
+    # an overlay left by v6.2 (owner shell) would stack on top - remove it
+    cmd overlay list com.android.systemui 2>/dev/null | grep -qF " $OLDID" && frro del com.android.shell $OV com.android.systemui >/dev/null
+    out=$(frro set $OWN $OV com.android.systemui $RES $(( $1 * 2 )))
     echo "$out" | grep -q '^ok' || { ERR="register: $(echo "$out" | grep -m1 '^error' || echo "$out" | tail -n 3)"; return 1; }
     out=$(cmd overlay enable --user 0 $OVID 2>&1) || { ERR="enable: $out"; return 1; }
     ov_on || { ERR="not enabled: $(cmd overlay list com.android.systemui 2>&1 | grep -F "$OV")"; return 1; }
   else
     cmd overlay disable --user 0 $OVID >/dev/null 2>&1
+    cmd overlay disable --user 0 $OLDID >/dev/null 2>&1
   fi
   settings put system $SK "$1"
 }
@@ -52,6 +58,15 @@ plugin_state() {
   else echo off; fi
 }
 calc() { logcat -d ${1:+--pid=$1} -s HosIsland:I 2>/dev/null | grep 'top ' | tail -n 1 | sed 's/.*HosIsland: //'; }
+restart_sui() {
+    p=$(pidof com.android.systemui)
+    [ -n "$p" ] && kill "$p"
+    n=0; q=""
+    while [ $n -lt 20 ]; do sleep 1; n=$((n + 1)); q=$(pidof com.android.systemui); [ -n "$q" ] && [ "$q" != "$p" ] && break; done
+    n=0; l=""
+    while [ $n -lt 10 ]; do sleep 1; n=$((n + 1)); l=$(calc "$q"); [ -n "$l" ] && break; done
+    echo "pid=$q"; echo "calc=$l"
+}
 
 case "$1" in
   status)
@@ -70,18 +85,14 @@ case "$1" in
     log "menu: island $i dp, icons $c dp"
     echo "island=$i"; echo "icons=$c" ;;
   restart)
-    p=$(pidof com.android.systemui)
-    [ -n "$p" ] && kill "$p"
-    n=0; q=""
-    while [ $n -lt 20 ]; do sleep 1; n=$((n + 1)); q=$(pidof com.android.systemui); [ -n "$q" ] && [ "$q" != "$p" ] && break; done
-    n=0; l=""
-    while [ $n -lt 10 ]; do sleep 1; n=$((n + 1)); l=$(calc "$q"); [ -n "$l" ] && break; done
-    echo "pid=$q"; echo "calc=$l" ;;
+    restart_sui ;;
   boot)
     # the overlay normally survives a reboot; put it back if Android dropped it
     c=$(icons)
     if [ "$c" -gt 0 ] && ! ov_on; then
-      if set_icons "$c"; then log "boot: icons overlay restored ($c dp)"; else log "boot: icons overlay failed: $ERR"; fi
+      if set_icons "$c"; then
+        log "boot: icons overlay restored ($c dp), SystemUI restart"; restart_sui >/dev/null
+      else log "boot: icons overlay failed: $ERR"; fi
     fi ;;
   *) echo "usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot"; exit 1 ;;
 esac

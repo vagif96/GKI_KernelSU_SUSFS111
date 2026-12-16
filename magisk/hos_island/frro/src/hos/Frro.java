@@ -8,28 +8,28 @@ import java.util.List;
 /*
  * Registers / unregisters a fabricated overlay (FRRO) with a DIMENSION value.
  * "cmd overlay fabricate" only accepts integer types (16..31), so a dimen
- * cannot be overridden from the shell. Run as root via app_process:
- *   CLASSPATH=frro.jar app_process /system/bin hos.Frro set NAME TARGET PKG:dimen/RES DP
- *   CLASSPATH=frro.jar app_process /system/bin hos.Frro del NAME TARGET
- * The overlay is owned by com.android.shell (same as cmd overlay fabricate),
- * so it is enabled/disabled with: cmd overlay enable --user 0 com.android.shell:NAME
+ * cannot be overridden from the shell (Android 16 and 17). Run as root via app_process:
+ *   CLASSPATH=frro.jar app_process /system/bin hos.Frro set OWNER NAME TARGET PKG:dimen/RES DP
+ *   CLASSPATH=frro.jar app_process /system/bin hos.Frro del OWNER NAME TARGET
+ * Root may register for any owner package. Do not use com.android.shell: the overlay
+ * manager wipes shell-owned fabricated overlays (and their files) at every boot.
+ * Enable/disable with: cmd overlay enable --user 0 OWNER:NAME
  */
 public class Frro {
-    static final String OWNER = "com.android.shell";
     static final int TYPE_DIMENSION = 5;
     static final int UNIT_DIP = 1;
 
     public static void main(String[] a) {
         int rc = 0;
         try {
-            if (a.length >= 5 && a[0].equals("set")) {
-                String how = register(a[1], a[2], a[3], Integer.parseInt(a[4]));
+            if (a.length >= 6 && a[0].equals("set")) {
+                String how = register(a[1], a[2], a[3], a[4], Integer.parseInt(a[5]));
                 System.out.println("ok " + how);
-            } else if (a.length >= 3 && a[0].equals("del")) {
-                unregister(a[1], a[2]);
+            } else if (a.length >= 4 && a[0].equals("del")) {
+                unregister(a[1], a[2], a[3]);
                 System.out.println("ok del");
             } else {
-                System.out.println("error: usage set NAME TARGET RES DP | del NAME TARGET");
+                System.out.println("error: usage set OWNER NAME TARGET RES DP | del OWNER NAME TARGET");
                 rc = 2;
             }
         } catch (Throwable t) {
@@ -54,10 +54,10 @@ public class Frro {
         return sb.toString();
     }
 
-    static Object newOverlay(String name, String target) throws Exception {
+    static Object newOverlay(String owner, String name, String target) throws Exception {
         Class<?> fo = Class.forName("android.content.om.FabricatedOverlay");
         Object o = fo.getConstructor(String.class, String.class).newInstance(name, target);
-        fo.getMethod("setOwningPackage", String.class).invoke(o, OWNER);
+        fo.getMethod("setOwningPackage", String.class).invoke(o, owner);
         fo.getMethod("setTargetOverlayable", String.class).invoke(o, "");
         return o;
     }
@@ -68,10 +68,11 @@ public class Frro {
         return (dp << 8) | UNIT_DIP;
     }
 
-    static String register(String name, String target, String res, int dp) throws Exception {
+    static String register(String owner, String name, String target, String res, int dp)
+            throws Exception {
         if (dp < 0 || dp > 64) throw new IllegalArgumentException("dp out of range: " + dp);
         Class<?> fo = Class.forName("android.content.om.FabricatedOverlay");
-        Object o = newOverlay(name, target);
+        Object o = newOverlay(owner, name, target);
         String how;
         Method m = null;
         try {
@@ -100,9 +101,9 @@ public class Frro {
         return how;
     }
 
-    static void unregister(String name, String target) throws Exception {
+    static void unregister(String owner, String name, String target) throws Exception {
         Class<?> fo = Class.forName("android.content.om.FabricatedOverlay");
-        Object o = newOverlay(name, target);
+        Object o = newOverlay(owner, name, target);
         Object id = fo.getMethod("getIdentifier").invoke(o);
         commit("unregisterFabricatedOverlay", Class.forName("android.content.om.OverlayIdentifier"), id);
     }
