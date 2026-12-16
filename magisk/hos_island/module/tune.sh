@@ -8,7 +8,7 @@
 #               (app_process as root); enable/disable is plain "cmd overlay". Owner "android",
 #               not com.android.shell: shell-owned fabricated overlays are wiped at every boot.
 #               Value kept in hos_statusbar_offset. SystemUI applies the padding after a restart.
-# usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot
+# usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot | hist [n] | report
 MODDIR=${0%/*}
 [ -f "$MODDIR/common.sh" ] || MODDIR=/data/adb/modules/hos_island
 . "$MODDIR/common.sh"
@@ -94,5 +94,33 @@ case "$1" in
         log "boot: icons overlay restored ($c dp), SystemUI restart"; restart_sui >/dev/null
       else log "boot: icons overlay failed: $ERR"; fi
     fi ;;
-  *) echo "usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot"; exit 1 ;;
+  hist)
+    # recent island calculations (one line each time the plugin positions the island)
+    logcat -d -v time -s HosIsland:I 2>/dev/null | grep 'top ' | tail -n "$(num "$2" 8)" ;;
+  report)
+    # snapshot for "the island dropped by itself": which plugin file is loaded, island windows,
+    # island log lines with times (logcat keeps roughly the last hour)
+    R=$DL/hos_island_log.txt
+    p=$(pidof com.android.systemui)
+    {
+      echo "== $(date) uptime $(cut -d' ' -f1 /proc/uptime) s, build $(getprop ro.build.version.incremental)"
+      echo "island=$(island) icons=$(icons) plugin=$(plugin_state) overlay=$(ov_on && echo on || echo off)"
+      echo "wm: $(wm size | tr '\n' ' ') $(wm density | tr '\n' ' ')"
+      echo "== plugin package"; pm path miui.systemui.plugin 2>&1
+      dumpsys package miui.systemui.plugin 2>/dev/null | grep -E 'versionCode|codePath=|lastUpdateTime|firstInstallTime' | sort -u
+      echo "== SystemUI pid $p, plugin files mapped"
+      [ -n "$p" ] && grep -iE 'SystemUIPlugin|systemui\.plugin' /proc/$p/maps 2>/dev/null | awk '{print $5, $6, $7}' | sort -u
+      echo "== /product plugin"; md5 "$T"; stat -c '%i links %h %y' "$T" 2>/dev/null
+      echo "== island windows"
+      dumpsys window windows 2>/dev/null | grep -i -A45 'Window{[^}]*island' | grep -E 'Window\{|mFrame|frame=|mAttrs=|mHasSurface|isVisible|mViewVisibility' | head -n 60
+      echo "== HosIsland (each island positioning)"; logcat -d -v time -s HosIsland:I 2>/dev/null | tail -n 300
+      echo "== island log"; logcat -d -v time 2>/dev/null | grep -i 'island' | grep -v 'HosIsland' | tail -n 2000
+      echo "== SystemUI starts/deaths"; logcat -d -v time -b main,system 2>/dev/null | grep -E 'Start proc [0-9]+:com\.android\.systemui|Process com\.android\.systemui .*(died|has died)|Killing [0-9]+:com\.android\.systemui' | tail -n 20
+      echo "== crash"; logcat -d -b crash -v time 2>/dev/null | tail -n 80
+      echo "== module log"; tail -n 30 "$LOG" 2>/dev/null
+    } > "$R" 2>&1
+    chown 1023:1023 "$R" 2>/dev/null; chmod 0664 "$R"; chcon u:object_r:media_rw_data_file:s0 "$R" 2>/dev/null
+    log "report saved ($(wc -c < "$R") bytes)"
+    echo "file=hos_island_log.txt"; echo "size=$(wc -c < "$R")" ;;
+  *) echo "usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot | hist [n] | report"; exit 1 ;;
 esac

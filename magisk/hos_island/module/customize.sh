@@ -6,7 +6,7 @@ MODDIR=$MODPATH
 OLDM=/data/adb/modules/hos_island
 WROTE=0
 ui_print " "
-ui_print "  Остров выше + меню питания (плагин v2), модуль v6.3"
+ui_print "  Остров выше + меню питания (плагин v2), модуль v6.4"
 ui_print " "
 [ "$(md5 "$S")" = "$NEW" ] || abort "! Файл в архиве повреждён - скачай модуль заново."
 # the bind of module v1 (SystemUI never saw it) is taken off so checks see the real file

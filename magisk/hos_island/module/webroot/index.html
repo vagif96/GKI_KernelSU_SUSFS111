@@ -34,6 +34,9 @@
   .stat { font-size:13px; color:var(--dim); }
   .stat b { color:var(--fg); font-weight:600; }
   .link { background:none; border:0; color:var(--acc); font-size:14px; padding:6px 0; }
+  #hist { margin:10px 0 12px; font:12.5px/1.5 ui-monospace, "Roboto Mono", monospace; color:var(--fg); white-space:pre-wrap; overflow-x:auto; }
+  #report { width:100%; height:44px; border-radius:22px; border:1px solid var(--line); background:transparent; color:var(--fg); font-size:14px; font-weight:600; }
+  #report:disabled { opacity:.5; }
 </style>
 </head>
 <body>
@@ -75,6 +78,14 @@
   <div>Последний расчёт острова: <b id="calc">–</b></div>
   <div class="hint">Первое число — верх острова в стоке, второе — сейчас (px).</div>
   <button class="link" id="restart">Перезапустить панель (если что-то не обновилось)</button>
+</div>
+
+<div class="card stat" id="histCard">
+  <div class="row"><span class="label">Журнал острова</span><button class="link" id="histRefresh">обновить</button></div>
+  <div class="hint">Каждая строка — момент, когда плагин ставил остров: время, верх в стоке → сейчас.</div>
+  <pre id="hist">–</pre>
+  <button id="report">Остров опустился — сохранить отчёт</button>
+  <div class="hint" id="repMsg">Нажми сразу, как заметишь: журнал Android хранит примерно последний час.</div>
 </div>
 
 <script>
@@ -156,8 +167,35 @@ $('restart').onclick = async () => {
   if (q.calc) $('calc').textContent = nice(q.calc);
   say('Панель перезапущена.', 'ok');
 };
+function histLines(text) {
+  let prev = null;
+  const out = [];
+  text.split('\n').forEach(l => {
+    const m = /(\d\d-\d\d) (\d\d:\d\d:\d\d)\.\d+ I\/HosIsland\(\s*(\d+)\): top (\d+) -> (\d+) px, lift (\d+) dp/.exec(l);
+    if (!m) return;
+    if (prev !== null && m[3] !== prev) out.push('— панель перезапущена —');
+    prev = m[3];
+    out.push(`${m[2]}  ${m[4]} → ${m[5]} px  (${m[6]} dp)` + (m[6] === '0' || m[4] === m[5] ? '  ← без подъёма' : ''));
+  });
+  return out;
+}
+async function loadHist() {
+  const r = await sh(`sh ${MOD}/tune.sh hist 10`);
+  const lines = histLines(r.stdout);
+  $('hist').textContent = lines.length ? lines.join('\n') : 'пусто — расчёта ещё не было или журнал прокрутился';
+}
+$('histRefresh').onclick = loadHist;
+$('report').onclick = async () => {
+  $('report').disabled = true;
+  $('repMsg').textContent = 'Собираю…';
+  const o = kv((await sh(`sh ${MOD}/tune.sh report`)).stdout);
+  $('repMsg').textContent = o.file ? `Сохранено: Загрузки/${o.file} (${Math.round((+o.size || 0) / 1024)} КБ). Пришли этот файл и скажи, что было в острове.` : 'Не получилось сохранить отчёт.';
+  $('report').disabled = false;
+  loadHist();
+};
 render();
 load();
+loadHist();
 </script>
 </body>
 </html>
