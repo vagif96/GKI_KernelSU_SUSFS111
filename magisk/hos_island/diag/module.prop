@@ -1,0 +1,6 @@
+id=hos_island_diag
+name=Island diagnostics (ставить не нужно)
+version=v1
+versionCode=1
+author=hos4
+description=Только при установке: собирает отчёт об острове в Загрузки/hos_island_report.txt и отменяет свою установку.
