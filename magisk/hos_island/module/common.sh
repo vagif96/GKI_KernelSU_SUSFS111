@@ -1,11 +1,72 @@
 # shared by all scripts of the module (MODDIR must be set before sourcing)
 T=/product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk
 S=$MODDIR/MIUISystemUIPlugin.apk
+BAK=$MODDIR/orig.apk
 LOG=$MODDIR/log.txt
 NEW=73409ee2746a291c3662ba9313d6095c
-# plugins this one may be put over: ours with power menu, island v1, old power menu, stock
+# plugins v2 may replace (and the backup may be): ours with power menu, island v1, old power menu, stock
 OK="5b20ba4144f2f67b8a78f60b8f8375e7 661f510b60c5735cf2b9962e05c3df4f 442d79f2c8327526fa9b3997c2f60ffb 911dd461e675d81d2f7d4f5953585f3e"
 K=hos_island_offset
+MP=/dev/hos_prod
 log() { echo "$(date '+%m-%d %H:%M:%S') $1" >> "$LOG"; }
 md5() { md5sum "$1" 2>/dev/null | awk '{print $1}'; }
 ctx_of() { c=$(ls -Z "$1" 2>/dev/null | awk '{print $1}'); case "$c" in u:*) echo "$c" ;; *) echo u:object_r:system_file:s0 ;; esac; }
+known() { case " $OK " in *" $1 "*) return 0 ;; esac; return 1; }
+
+# /product (RW firmware, ext4) opened for writing at $MP; /product itself stays read-only.
+# A module bind is not seen by SystemUI (root manager hides module mounts from apps),
+# so the plugin file itself is replaced, like the recovery zip does.
+prod_rw() {
+  D=$(awk '$2=="/product" && $3=="ext4" {print $1; exit}' /proc/mounts)
+  [ -n "$D" ] || return 1
+  umount $MP 2>/dev/null; mkdir -p $MP
+  blockdev --setrw "$D" 2>/dev/null
+  mount -t ext4 -o ro "$D" $MP || return 2
+  mount -o remount,rw $MP || { umount $MP; return 3; }
+  [ -f "$MP/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk" ] || { prod_done; return 4; }
+  return 0
+}
+prod_done() { sync; mount -o remount,ro $MP 2>/dev/null; umount $MP 2>/dev/null; rmdir $MP 2>/dev/null; }
+# atomic replace: new copy next to it, check, rename (a running SystemUI keeps the old file open)
+put_plugin() {
+  F=$MP/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk
+  ctx=$(ctx_of "$F"); want=$(md5 "$1"); INPLACE=0
+  sz=$(stat -c %s "$1"); fb=$(stat -f -c '%f %S' "$MP" 2>/dev/null | awk '{printf "%.0f", $1 * $2}')
+  if [ -z "$fb" ] || [ "$fb" -lt $((sz + 2097152)) ]; then
+    # not enough room for a second copy (product is packed tight): overwrite in place
+    INPLACE=1
+    cat "$1" > "$F" || return 1
+    rm -rf "$MP/app/MIUISystemUIPlugin/oat"
+    sync
+    [ "$(md5 "$F")" = "$want" ] || return 4
+    return 0
+  fi
+  cp -f "$1" "$F.hosnew" || { rm -f "$F.hosnew"; return 1; }
+  chown 0:0 "$F.hosnew"; chmod 0644 "$F.hosnew"; chcon "$ctx" "$F.hosnew" 2>/dev/null
+  sync
+  [ "$(md5 "$F.hosnew")" = "$want" ] || { rm -f "$F.hosnew"; return 2; }
+  mv -f "$F.hosnew" "$F" || { rm -f "$F.hosnew"; return 3; }
+  rm -rf "$MP/app/MIUISystemUIPlugin/oat"
+  sync
+  [ "$(md5 "$F")" = "$want" ] || return 4
+  return 0
+}
+clear_caches() {
+  rm -rf /data/system/package_cache/* 2>/dev/null
+  rm -f /data/dalvik-cache/arm64/*MIUISystemUIPlugin* 2>/dev/null
+}
+# put the saved old plugin back (crash rescue / uninstall); 0 = restored
+restore_orig() {
+  [ -f "$BAK" ] && known "$(md5 "$BAK")" || return 5
+  prod_rw || return $?
+  if [ "$(md5 "$MP/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk")" != "$NEW" ]; then prod_done; return 6; fi
+  put_plugin "$BAK"; r=$?
+  prod_done; clear_caches
+  return $r
+}
+# inode of the plugin file SystemUI has loaded vs. the file in /product now
+sui_loaded() {
+  p=$(pidof com.android.systemui); [ -n "$p" ] || return 1
+  i=$(stat -c %i "$T" 2>/dev/null)
+  grep -i MIUISystemUIPlugin /proc/$p/maps 2>/dev/null | awk '{print $5}' | grep -qx "$i"
+}

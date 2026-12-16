@@ -1,15 +1,18 @@
 #!/system/bin/sh
-# after boot: report which plugin Android uses; watchdog - if SystemUI keeps crashing
-# with plugin v2 (3 restarts in 3 minutes), take the bind off and stop applying it
+# after boot: log which plugin is in use; watchdog - if SystemUI keeps crashing (3 restarts by
+# itself in 3 minutes), put the saved old plugin back into /product and restart SystemUI
 MODDIR=${0%/*}
 . "$MODDIR/common.sh"
 (
   until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
-  rm -f "$MODDIR/boot_try"
-  [ -f "$MODDIR/bound" ] || exit 0
-  P=$(pm path miui.systemui.plugin 2>/dev/null | head -n 1 | sed 's/^package://')
-  log "Android uses: $P ($(md5 "$P"))"
-  case "$P" in /data/*) log "WARNING: a plugin update in /data hides /product - island v2 is not active" ;; esac
+  [ -f "$LOG" ] && mv -f "$LOG" "$MODDIR/log_prev.txt"
+  rm -f "$MODDIR/tuned_pid"
+  sleep 10
+  c=$(md5 "$T")
+  sui_loaded && s=yes || s=no
+  log "boot: /product plugin $c, SystemUI loaded it: $s, lift $(settings get system $K | sed "s/null/6/") dp"
+  [ "$c" = "$NEW" ] || exit 0
+  [ -f "$MODDIR/crashed" ] && exit 0
   p0=$(pidof com.android.systemui); n=0; t=0
   while [ $t -lt 180 ]; do
     sleep 3; t=$((t + 3))
@@ -21,9 +24,9 @@ MODDIR=${0%/*}
     n=$((n + 1)); p0=$p; log "SystemUI restarted by itself ($n)"
     if [ $n -ge 3 ]; then
       touch "$MODDIR/crashed"
-      umount -l "$T" 2>/dev/null
-      log "SystemUI crashed 3 times - plugin v2 taken off, old plugin back (reinstall the module to retry)"
-      kill "$p" 2>/dev/null
+      restore_orig; r=$?
+      log "SystemUI crashed 3 times - old plugin put back (code $r)"
+      kill "$(pidof com.android.systemui)" 2>/dev/null
       break
     fi
   done

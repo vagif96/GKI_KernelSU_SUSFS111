@@ -6,19 +6,16 @@ MODDIR=${0%/*}
 cur=$(settings get system $K 2>/dev/null)
 case "$cur" in ''|null) cur=6 ;; esac
 
-P=$(pm path miui.systemui.plugin 2>/dev/null | head -n 1 | sed 's/^package://')
-m=$(md5 "$P")
+c=$(md5 "$T")
 on=0
-if [ "$m" = "$NEW" ]; then
+if [ "$c" = "$NEW" ] && sui_loaded; then
   on=1; echo "- Плагин v2 (остров выше + меню питания): работает."
+elif [ "$c" = "$NEW" ]; then
+  echo "! Плагин v2 в /product, но SystemUI его ещё не загрузил - перезагрузи телефон."
 elif [ -f "$MODDIR/crashed" ]; then
-  echo "! Плагин v2 отключён: SystemUI с ним падал. Вернул старый."
-  echo "! Напиши мне; повторить - переустановить модуль."
-elif [ "$1" = "install" ]; then
-  echo "- Плагин v2 включится после перезагрузки."
+  echo "! SystemUI падал с плагином v2 - вернул старый. Напиши мне."
 else
-  echo "! Плагин v2 сейчас не работает (${m:-?}). Перезагрузи телефон."
-  echo "! Не помогло - пришли скрин этого окна."
+  echo "! В /product не плагин v2 (${c:-?}). Переустанови модуль."
 fi
 
 last() {
@@ -33,10 +30,10 @@ last() {
   fi
 }
 
-if [ "$1" = "show" ] || [ "$1" = "install" ] || [ $on = 0 ]; then
+if [ "$1" = "show" ] || [ $on = 0 ]; then
   echo "- Подъём: $cur dp (0 = как в стоке, 1 dp ~ 0,16 мм)."
   [ $on = 1 ] && last
-  [ "$1" = "install" ] || { echo "- Журнал модуля:"; tail -n 6 "$LOG" 2>/dev/null | sed 's/^/  /'; }
+  echo "- Журнал модуля:"; tail -n 6 "$LOG" 2>/dev/null | sed 's/^/  /'
   exit 0
 fi
 

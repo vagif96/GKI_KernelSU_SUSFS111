@@ -53,9 +53,13 @@ for future builds; the APK on the phone still has the old internal name — same
   stock top margin ≈ 93.6 − 102/2 ≈ 42 px at density 3.
 * Recovery zip: `make_plugin_zip.py <apk> <zip> "plugin: island v2 + power menu"`
   (accepts 5b20ba41 / 661f510b / 442d79f2 / stock 911dd461).
-* Phone-only (no recovery): module `magisk/hos_island` → `hos_island_KSU.zip` = plugin v2 +
-  tuning in one file. post-fs-data binds the apk over /product (only over a known plugin,
-  context copied, /product untouched); service.sh watchdog: 3 SystemUI restarts in 3 min →
-  bind off + `crashed` flag; 2 unfinished boots → not applied. Action = 0→2→…→12 dp + SystemUI
-  restart, prints the plugin check and the last `HosIsland` log line.
+* Phone-only (no recovery): module `magisk/hos_island` v2 → `hos_island_KSU.zip` = plugin v2 +
+  tuning in one file. A module bind over /product is NOT seen by SystemUI (the root manager /
+  SUSFS hides module mounts from apps: SystemUI kept mapping the original inode), so the
+  installer writes the apk into /product itself (RW firmware): the product device is mounted a
+  second time at /dev/hos_prod, remounted rw there (/product stays ro), new file + rename
+  (or in-place `cat` when there is no room for a second copy), old plugin kept as `orig.apk`
+  in the module. SystemUI is restarted at once and watched 30 s (2 crashes → old plugin back,
+  install aborted). service.sh watchdog after boot (3 self-restarts in 3 min → old plugin back),
+  uninstall.sh puts the old plugin back. Action = 0→2→…→12 dp + SystemUI restart.
   Or `settings put system hos_island_offset <dp>` and restart SystemUI.
