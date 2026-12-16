@@ -53,6 +53,9 @@ for future builds; the APK on the phone still has the old internal name — same
   stock top margin ≈ 93.6 − 102/2 ≈ 42 px at density 3.
 * Recovery zip: `make_plugin_zip.py <apk> <zip> "plugin: island v2 + power menu"`
   (accepts 5b20ba41 / 661f510b / 442d79f2 / stock 911dd461).
-* Tuning on the phone: module `hos_island_tune` v2 (Action = 0→2→…→12 dp + SystemUI restart,
-  prints the plugin check and the last `HosIsland` log line),
-  or `settings put system hos_island_offset <dp>` and restart SystemUI.
+* Phone-only (no recovery): module `magisk/hos_island` → `hos_island_KSU.zip` = plugin v2 +
+  tuning in one file. post-fs-data binds the apk over /product (only over a known plugin,
+  context copied, /product untouched); service.sh watchdog: 3 SystemUI restarts in 3 min →
+  bind off + `crashed` flag; 2 unfinished boots → not applied. Action = 0→2→…→12 dp + SystemUI
+  restart, prints the plugin check and the last `HosIsland` log line.
+  Or `settings put system hos_island_offset <dp>` and restart SystemUI.

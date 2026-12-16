@@ -1,17 +1,24 @@
 #!/system/bin/sh
-# Island lift = Settings.System hos_island_offset (dp). Unset = 6 (plugin v2 default).
-K=hos_island_offset
-NEW=73409ee2746a291c3662ba9313d6095c
+# Action button: island lift = Settings.System hos_island_offset (dp), unset = 6 (plugin v2 default)
+MODDIR=${0%/*}
+[ -f "$MODDIR/common.sh" ] || MODDIR=/data/adb/modules/hos_island
+. "$MODDIR/common.sh"
 cur=$(settings get system $K 2>/dev/null)
 case "$cur" in ''|null) cur=6 ;; esac
 
 P=$(pm path miui.systemui.plugin 2>/dev/null | head -n 1 | sed 's/^package://')
-m=$(md5sum "$P" 2>/dev/null | awk '{print $1}')
+m=$(md5 "$P")
+on=0
 if [ "$m" = "$NEW" ]; then
-  echo "- Плагин с подъёмом острова (v2): установлен."
+  on=1; echo "- Плагин v2 (остров выше + меню питания): работает."
+elif [ -f "$MODDIR/crashed" ]; then
+  echo "! Плагин v2 отключён: SystemUI с ним падал. Вернул старый."
+  echo "! Напиши мне; повторить - переустановить модуль."
+elif [ "$1" = "install" ]; then
+  echo "- Плагин v2 включится после перезагрузки."
 else
-  echo "! Плагин v2 НЕ установлен (сейчас: ${m:-?})."
-  echo "! Сначала прошей hos4_plugin_island2_RECOVERY.zip в рекавери."
+  echo "! Плагин v2 сейчас не работает (${m:-?}). Перезагрузи телефон."
+  echo "! Не помогло - пришли скрин этого окна."
 fi
 
 last() {
@@ -26,9 +33,10 @@ last() {
   fi
 }
 
-if [ "$1" = "show" ]; then
-  echo "- Сейчас подъём: $cur dp (0 = как в стоке, 1 dp ~ 0,16 мм)."
-  last
+if [ "$1" = "show" ] || [ "$1" = "install" ] || [ $on = 0 ]; then
+  echo "- Подъём: $cur dp (0 = как в стоке, 1 dp ~ 0,16 мм)."
+  [ $on = 1 ] && last
+  [ "$1" = "install" ] || { echo "- Журнал модуля:"; tail -n 6 "$LOG" 2>/dev/null | sed 's/^/  /'; }
   exit 0
 fi
 
@@ -37,13 +45,14 @@ settings put system $K $n
 echo "- Подъём был $cur dp, стал $(settings get system $K) dp (0 = как в стоке)."
 p=$(pidof com.android.systemui)
 if [ -n "$p" ]; then
+  echo tuning > "$MODDIR/tuned_pid"
   kill $p
   echo "- SystemUI перезапускается (панель мигнёт)..."
   i=0
   while [ $i -lt 20 ]; do
     sleep 1; i=$((i + 1))
     q=$(pidof com.android.systemui)
-    [ -n "$q" ] && [ "$q" != "$p" ] && break
+    [ -n "$q" ] && [ "$q" != "$p" ] && { echo "$q" > "$MODDIR/tuned_pid"; break; }
   done
   sleep 6
 fi

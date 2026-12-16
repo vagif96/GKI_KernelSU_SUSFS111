@@ -1,0 +1,6 @@
+id=hos_island
+name=Island higher (остров выше + меню питания)
+version=v1
+versionCode=1
+author=hos4
+description=Плагин SystemUI v2 (меню питания + остров выше) поверх /product через bind при загрузке, сам /product не меняется. Кнопка «Действие» поднимает остров целиком 0 → 2 → 4 → 6 → 8 → 10 → 12 dp (по умолчанию 6) и показывает результат. Если SystemUI с плагином падает - модуль сам возвращает старый. Заменяет hos_island_tune.
