@@ -2,8 +2,11 @@
 # Settings backend for the WebUI menu and the Action button.
 #  island lift: Settings.System hos_island_offset (dp), read by plugin v2 at every island layout
 #  icons lift : fabricated overlay on SystemUI, dimen status_bar_padding_bottom = 2 x lift dp
-#               (status bar contents are centred vertically, so they rise by the lift);
-#               applied by Android at once, no SystemUI restart; value kept in hos_statusbar_offset
+#               (status bar contents are centred vertically, so they rise by the lift).
+#               "cmd overlay fabricate" cannot make a dimen (Android 16 takes only integer
+#               types 16..31 there), so frro.jar registers it through the overlay service
+#               (app_process as root); enable/disable is plain "cmd overlay". Value kept in
+#               hos_statusbar_offset. SystemUI applies the new padding after a restart.
 # usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot
 MODDIR=${0%/*}
 [ -f "$MODDIR/common.sh" ] || MODDIR=/data/adb/modules/hos_island
@@ -11,17 +14,30 @@ MODDIR=${0%/*}
 SK=hos_statusbar_offset
 OV=hos_sbl
 OVID=com.android.shell:$OV
+RES=com.android.systemui:dimen/status_bar_padding_bottom
 MAX=20
 num() { case "$1" in ''|*[!0-9]*) echo "$2" ;; *) echo "$1" ;; esac; }
 island() { num "$(settings get system $K 2>/dev/null)" 6; }
 icons() { num "$(settings get system $SK 2>/dev/null)" 0; }
 ov_on() { cmd overlay list com.android.systemui 2>/dev/null | grep -qF "[x] $OVID"; }
-# (Android 16: "fabricate" has no --user option, it always works for the system user)
+# app_process needs the boot classpath; a root shell started from an app may not carry it
+env_fix() {
+  [ -n "$BOOTCLASSPATH" ] && return 0
+  z=$(pidof zygote64 2>/dev/null || pidof zygote 2>/dev/null); z=${z%% *}
+  [ -n "$z" ] && [ -r "/proc/$z/environ" ] || return 0
+  for kv in $(tr '\0' '\n' < "/proc/$z/environ" | grep -E '^(BOOTCLASSPATH|DEX2OATBOOTCLASSPATH|SYSTEMSERVERCLASSPATH|ANDROID_[A-Z_]+)='); do
+    export "$kv"
+  done
+}
+frro() {
+  env_fix
+  CLASSPATH="$MODDIR/frro.jar" /system/bin/app_process /system/bin hos.Frro "$@" 2>&1
+}
 set_icons() {
   if [ "$1" -gt 0 ]; then
-    v=$(printf '0x%x' $(( ($1 * 2) << 8 | 1 )))
-    out=$(cmd overlay fabricate --target com.android.systemui --name $OV \
-      com.android.systemui:dimen/status_bar_padding_bottom 0x05 $v 2>&1) || { ERR="fabricate: $out"; return 1; }
+    [ -f "$MODDIR/frro.jar" ] || { ERR="frro.jar missing"; return 1; }
+    out=$(frro set $OV com.android.systemui $RES $(( $1 * 2 )))
+    echo "$out" | grep -q '^ok' || { ERR="register: $(echo "$out" | grep -m1 '^error' || echo "$out" | tail -n 3)"; return 1; }
     out=$(cmd overlay enable --user 0 $OVID 2>&1) || { ERR="enable: $out"; return 1; }
     ov_on || { ERR="not enabled: $(cmd overlay list com.android.systemui 2>&1 | grep -F "$OV")"; return 1; }
   else
@@ -46,7 +62,11 @@ case "$1" in
     i=$(num "$2" x); c=$(num "$3" x)
     { [ "$i" = x ] || [ "$c" = x ] || [ "$i" -gt $MAX ] || [ "$c" -gt $MAX ]; } && { echo "error=bad value"; exit 1; }
     settings put system $K "$i"
-    set_icons "$c" || { echo "error=overlay"; echo "detail=$(echo "$ERR" | tr '\n' ' ' | cut -c1-300)"; log "menu: icons overlay failed: $ERR"; exit 2; }
+    # icons: touch the overlay only when something changes (re-registering reloads SystemUI resources)
+    if [ "$c" -gt 0 ] && [ "$c" = "$(icons)" ] && ov_on; then :
+    elif [ "$c" = 0 ] && ! ov_on; then settings put system $SK 0
+    else set_icons "$c" || { echo "error=overlay"; echo "detail=$(echo "$ERR" | tr '\n' ' ' | cut -c1-300)"; log "menu: icons overlay failed: $ERR"; exit 2; }
+    fi
     log "menu: island $i dp, icons $c dp"
     echo "island=$i"; echo "icons=$c" ;;
   restart)

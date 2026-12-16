@@ -6,7 +6,7 @@ MODDIR=$MODPATH
 OLDM=/data/adb/modules/hos_island
 WROTE=0
 ui_print " "
-ui_print "  Остров выше + меню питания (плагин v2), модуль v6.1"
+ui_print "  Остров выше + меню питания (плагин v2), модуль v6.2"
 ui_print " "
 [ "$(md5 "$S")" = "$NEW" ] || abort "! Файл в архиве повреждён - скачай модуль заново."
 # the bind of module v1 (SystemUI never saw it) is taken off so checks see the real file
@@ -43,12 +43,13 @@ if [ -d /data/adb/modules/hos_island_tune ]; then
   ui_print "- Старый модуль hos_island_tune удалится при перезагрузке."
 fi
 ui_print "- Меню модуля (WebUI): высота острова и значков"
-ui_print "  строки состояния кнопками +/-, применяется сразу."
+ui_print "  строки состояния кнопками +/-; после «Применить»"
+ui_print "  панель перезапускается сама (2-5 с)."
 # the installed module gets the new menu right away (the root manager swaps the folder at reboot)
 MENU=0
 if [ "$WROTE" = 0 ] && [ -d "$OLDM" ] && [ -f "$OLDM/common.sh" ]; then
   mkdir -p "$OLDM/webroot"
-  cp -f "$MODPATH/tune.sh" "$MODPATH/run.sh" "$MODPATH/common.sh" "$OLDM/" && cp -f "$MODPATH/webroot/index.html" "$OLDM/webroot/" && MENU=1
+  cp -f "$MODPATH/tune.sh" "$MODPATH/run.sh" "$MODPATH/common.sh" "$MODPATH/service.sh" "$MODPATH/uninstall.sh" "$MODPATH/frro.jar" "$OLDM/" && cp -f "$MODPATH/webroot/index.html" "$OLDM/webroot/" && MENU=1
 fi
 ui_print " "
 if [ "$MENU" = 1 ]; then

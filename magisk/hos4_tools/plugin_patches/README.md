@@ -74,10 +74,22 @@ for future builds; the APK on the phone still has the old internal name — same
   `status_bar_contents` is a LinearLayout with gravity center_vertical, padding from
   `status_bar_padding_top/bottom` (both 0dp; set again in MiuiPhoneStatusBarView.updatePaddings,
   also used by the keyguard status bar, privacy dot and control-center header). SystemUI's
-  resources.arsc has no `<overlayable>`, so a root-made fabricated overlay works:
-  `cmd overlay fabricate --target com.android.systemui --name hos_sbl
-  com.android.systemui:dimen/status_bar_padding_bottom 0x05 <(2*N dp)<<8|1>` (Android 16:
-  `fabricate` has no `--user` option, an unknown option fails the command) +
-  `cmd overlay enable --user 0 com.android.shell:hos_sbl` → icons rise N dp, applied live
-  (config change), kept across reboots (/data/resource-cache). `tune.sh` = backend
+  resources.arsc has no `<overlayable>`, so a fabricated overlay owned by com.android.shell
+  (a /system app → SYSTEM_PARTITION policy, idmap2 accepts it for a target without overlayable)
+  can set `dimen/status_bar_padding_bottom` = 2N dp → icons rise N dp.
+  NOT via `cmd overlay fabricate`: on Android 16 it has no `--user` option and it only takes
+  integer types — FabricatedOverlay.setResourceValue(name, int dataType, …) enforces
+  dataType 16..31, so dimension (0x05) fails "dataType is out of range of [16, 31] (too low)";
+  its `--file` XML path goes through the same code ("dimen" is not a known type name).
+  Module v6.2: `hos_island/frro/src/hos/Frro.java` → `module/frro.jar` (dex, `frro/build.sh`),
+  run as root `CLASSPATH=frro.jar app_process /system/bin hos.Frro set hos_sbl
+  com.android.systemui com.android.systemui:dimen/status_bar_padding_bottom <2N>`: reflection on
+  FabricatedOverlay(name, target) + setOwningPackage("com.android.shell") +
+  setResourceValue(name, float, COMPLEX_UNIT_DIP, null) (falls back to adding a
+  FabricatedOverlayInternalEntry type 5 itself) → OverlayManagerTransaction.Builder
+  .registerFabricatedOverlay → IOverlayManager("overlay").commit (root uid passes the owner check).
+  Then `cmd overlay enable --user 0 com.android.shell:hos_sbl` (enable + highest priority).
+  Re-registering writes a new .frro path; SystemUI picks up the padding after a restart (menu does
+  it). Kept across reboots (/data/resource-cache); uninstall.sh deletes the .frro at post-fs-data
+  so the overlay manager drops it. `tune.sh` = backend
   (status / set <island> <icons> / restart / boot), `webroot/index.html` = KSU WebUI menu.

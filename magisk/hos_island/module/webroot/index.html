@@ -79,7 +79,7 @@
 
 <script>
 const MOD = '/data/adb/modules/hos_island';
-const S = { island: 0, icons: 0, link: true, appliedIsland: null };
+const S = { island: 0, icons: 0, link: true, appliedIsland: null, appliedIcons: null };
 let seq = 0;
 const $ = id => document.getElementById(id);
 
@@ -125,7 +125,7 @@ async function load() {
   const r = await sh(`sh ${MOD}/tune.sh status`);
   if (r.errno !== 0) { $('state').textContent = r.stderr === 'no ksu' ? 'Меню работает только внутри BakaSU (кнопка WebUI модуля).' : 'Ошибка: ' + (r.stderr || r.errno); return; }
   const o = kv(r.stdout);
-  S.island = clamp(+o.island); S.icons = clamp(+o.icons); S.appliedIsland = S.island;
+  S.island = clamp(+o.island); S.icons = clamp(+o.icons); S.appliedIsland = S.island; S.appliedIcons = o.overlay === 'on' || S.icons === 0 ? S.icons : null;
   S.link = S.icons === 0 || S.icons === S.island;
   $('state').textContent = PLUGIN[o.plugin] || PLUGIN.off;
   $('calc').textContent = nice(o.calc) || 'нет в журнале (он короткий) — нажми «Перезапустить панель» ниже';
@@ -138,11 +138,11 @@ async function apply(island, icons) {
   say('Применяю…');
   const r = await sh(`sh ${MOD}/tune.sh set ${island} ${icons}`);
   if (r.errno !== 0) { const o = kv(r.stdout); say('Не получилось: ' + (o.error || r.stderr || r.errno) + (o.detail ? '\n' + o.detail : ''), 'err'); btns.forEach(b => b.disabled = false); return; }
-  if (island !== S.appliedIsland) {
-    say('Значки применены. Перезапускаю панель для острова (2–5 с)…');
+  if (island !== S.appliedIsland || icons !== S.appliedIcons) {
+    say('Сохранено. Перезапускаю панель, чтобы она взяла новую высоту (2–5 с)…');
     const q = kv((await sh(`sh ${MOD}/tune.sh restart`)).stdout);
     if (q.calc) $('calc').textContent = nice(q.calc);
-    S.appliedIsland = island;
+    S.appliedIsland = island; S.appliedIcons = icons;
   }
   say(`Готово: остров ${island} dp, значки ${icons} dp.`, 'ok');
   toast(`Остров ${island} dp, значки ${icons} dp`);
