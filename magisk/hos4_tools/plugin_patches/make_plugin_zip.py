@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Recovery zip: put the power-menu plugin into /product (RW ext4) of the current slot.
-usage: make_plugin_zip.py <MIUISystemUIPlugin.apk> <out.zip>"""
+usage: make_plugin_zip.py <MIUISystemUIPlugin.apk> <out.zip> [title]"""
 import hashlib, sys, zipfile
 apk, out = sys.argv[1:3]
+title = sys.argv[3] if len(sys.argv) > 3 else 'power menu plugin (3.3)'
 new = hashlib.md5(open(apk, 'rb').read()).hexdigest()
-OK = '442d79f2c8327526fa9b3997c2f60ffb 911dd461e675d81d2f7d4f5953585f3e'
+OK = '5b20ba4144f2f67b8a78f60b8f8375e7 442d79f2c8327526fa9b3997c2f60ffb 911dd461e675d81d2f7d4f5953585f3e'
 script = r'''#!/sbin/sh
 # [4.0] Power menu plugin -> /product (RW firmware). Checks md5 before and after.
 OUTFD=$2
@@ -17,7 +18,7 @@ W=/tmp/pm_new
 abort() { ui_print "! $1"; ui_print "! Nothing else was changed."; umount $MNT 2>/dev/null; rm -rf $W; exit 1; }
 ui_print " "
 ui_print "=========================================="
-ui_print "  17 Pro Max - power menu plugin (3.3)"
+ui_print "  17 Pro Max - @TITLE@"
 ui_print "=========================================="
 slot=$(getprop ro.boot.slot_suffix)
 [ -z "$slot" ] && slot=_a
@@ -61,7 +62,7 @@ fi
 ui_print "- DONE. Reboot to system."
 ui_print "  The old plugin update in /data is dropped by Android on boot."
 exit 0
-'''.replace('@NEW@', new).replace('@OK@', OK)
+'''.replace('@NEW@', new).replace('@OK@', OK).replace('@TITLE@', title)
 assert all(ord(c) < 128 for c in script)
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('META-INF/com/google/android/update-binary', script)

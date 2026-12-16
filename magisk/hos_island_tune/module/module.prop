@@ -1,0 +1,6 @@
+id=hos_island_tune
+name=Island height (подбор высоты острова)
+version=v1
+versionCode=1
+author=hos4
+description=Нужен плагин с поднятым островом (hos4_plugin_island_RECOVERY.zip). Кнопка «Действие» поднимает остров по кругу 0 → 2 → 4 → 6 → 8 dp (0 = как в стоке) и перезапускает SystemUI. Выбранное значение сохраняется в настройках системы; после подбора модуль можно удалить.

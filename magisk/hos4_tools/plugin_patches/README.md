@@ -35,3 +35,15 @@ for future builds; the APK on the phone still has the old internal name — same
 2. smali → swap only the changed dex (`../swap_entry.py`, alignment 16384); add the
    drawables and the strings / dimen to resources.arsc.
 3. Check: baksmali-diff old vs new — only these methods/classes may differ.
+
+## Island higher (16.12) — `build_island_offset.py`
+* Input: our plugin `5b20ba41` (power menu on the author's update). Output `661f510b`.
+* Only `classes2.dex` changes, one method:
+  `miui/systemui/dynamicisland/data/repository/DynamicIslandSizeRepository.updateCutoutY(F)V`
+  (`smali/DynamicIslandSizeRepository.updateCutoutY.smali`). SystemUI hands the plugin the
+  front-camera centre (cutoutY); the island and its touch area are centred on it. The patch
+  subtracts `Settings.System hos_island_offset` dp (unset = 4, 0 = stock) when cutoutY > 0.
+* Recovery zip: `make_plugin_zip.py <apk> <zip> "plugin: island higher + power menu"`
+  (accepts 5b20ba41 / 442d79f2 / stock 911dd461).
+* Tuning on the phone: module `hos_island_tune` (Action = 0→2→4→6→8 dp + SystemUI restart),
+  or `settings put system hos_island_offset <dp>` and restart SystemUI.
