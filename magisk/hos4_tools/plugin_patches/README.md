@@ -60,8 +60,13 @@ for future builds; the APK on the phone still has the old internal name — same
   second time at /dev/hos_prod, remounted rw there (/product stays ro), new file + rename
   (or in-place `cat` when there is no room for a second copy), old plugin kept as `orig.apk`
   in the module (`orig_5b20ba41.apk` is bundled for the case /product already holds v2).
-  After a rename the deleted old file stays open in SystemUI, so `remount,ro` fails (EBUSY)
-  and the superblock stays rw until reboot; the second mount then has to be `-o rw`. SystemUI is restarted at once and watched 30 s (2 crashes → old plugin back,
-  install aborted). service.sh watchdog after boot (3 self-restarts in 3 min → old plugin back),
-  uninstall.sh puts the old plugin back. Action = 0→2→…→12 dp + SystemUI restart.
+  **/product/app is a MIUI overlayfs** (`lowerdir=/mnt/vendor/mi_ext/product/app/:/product/app`,
+  same for priv-app, framework, ...). The overlay keeps the dentry it looked up at boot, so a
+  file renamed into the lower product dir is NOT seen (the overlay still serves the deleted old
+  inode, link count 0) until a full kernel reboot; a soft/userspace reboot is not enough. So the
+  module (v5) only writes the file and asks for a full reboot; no live SystemUI restart.
+  This RW firmware keeps the product superblock read-write (/product is ro per mount), so the
+  second mount is `-o rw` and is not remounted ro afterwards. service.sh watchdog after boot:
+  2 real SystemUI crashes in 3 min (crash log) → old plugin back + full reboot.
+  uninstall.sh puts the old plugin back (seen after a reboot). Action = 0→2→…→12 dp + SystemUI restart.
   Or `settings put system hos_island_offset <dp>` and restart SystemUI.

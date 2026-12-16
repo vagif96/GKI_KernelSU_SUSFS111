@@ -17,19 +17,22 @@ known() { case " $OK " in *" $1 "*) return 0 ;; esac; return 1; }
 # /product (RW firmware, ext4) opened for writing at $MP; /product itself stays read-only.
 # A module bind is not seen by SystemUI (root manager hides module mounts from apps),
 # so the plugin file itself is replaced, like the recovery zip does.
+# MIUI puts an overlay (mi_ext on top of product) over /product/app; it keeps the plugin file it
+# looked up at boot, so a file replaced underneath is only seen after a FULL (kernel) reboot.
 prod_rw() {
   D=$(awk '$2=="/product" && $3=="ext4" {print $1; exit}' /proc/mounts)
   [ -n "$D" ] || return 1
   umount $MP 2>/dev/null; mkdir -p $MP
   blockdev --setrw "$D" 2>/dev/null
-  # the 2nd mount must match the superblock state: after a swap in this boot it can stay
-  # read-write (a deleted file still open in SystemUI blocks "remount,ro") - then mount rw
-  mount -t ext4 -o ro "$D" $MP 2>/dev/null || mount -t ext4 -o rw "$D" $MP || return 2
+  # the 2nd mount must match the superblock state (this RW firmware keeps it read-write)
+  SBRO=1
+  mount -t ext4 -o ro "$D" $MP 2>/dev/null || { SBRO=0; mount -t ext4 -o rw "$D" $MP; } || return 2
   mount -o remount,rw $MP || { umount $MP; return 3; }
   [ -f "$MP/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk" ] || { prod_done; return 4; }
   return 0
 }
-prod_done() { sync; mount -o remount,ro $MP 2>/dev/null; umount $MP 2>/dev/null; rmdir $MP 2>/dev/null; }
+# back to the state it was in (read-only only if it was read-only before)
+prod_done() { sync; [ "$SBRO" = 1 ] && mount -o remount,ro $MP 2>/dev/null; umount $MP 2>/dev/null; rmdir $MP 2>/dev/null; }
 # atomic replace: new copy next to it, check, rename (a running SystemUI keeps the old file open)
 put_plugin() {
   F=$MP/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk
@@ -76,6 +79,9 @@ save_crash() {
   { echo "== $(date) $1"; logcat -d -b crash 2>/dev/null | grep -B3 -A45 -E 'Process: com\.android\.systemui, PID|>>> com\.android\.systemui <<<' | tail -n 150; } >> "$f" 2>&1
   chown 1023:1023 "$f" 2>/dev/null; chmod 0664 "$f"; chcon u:object_r:media_rw_data_file:s0 "$f" 2>/dev/null
 }
+# the file Android sees was replaced underneath (link count 0): needs a full reboot
+stale() { [ "$(stat -c %h "$T" 2>/dev/null)" = 0 ]; }
+full_reboot() { sync; svc power reboot 2>/dev/null || /system/bin/reboot; }
 # inode of the plugin file SystemUI has loaded vs. the file in /product now
 sui_loaded() {
   p=$(pidof com.android.systemui); [ -n "$p" ] || return 1

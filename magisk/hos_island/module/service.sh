@@ -1,6 +1,7 @@
 #!/system/bin/sh
 # after boot: log which plugin is in use; watchdog - if SystemUI really crashes 2 times in
-# 3 minutes (Android crash log), put the saved old plugin back into /product and restart SystemUI
+# 3 minutes (Android crash log), put the saved old plugin back and do a full reboot
+# (the MIUI overlay over /product/app only picks up the replaced file after a reboot)
 MODDIR=${0%/*}
 . "$MODDIR/common.sh"
 (
@@ -10,7 +11,7 @@ MODDIR=${0%/*}
   sleep 10
   c=$(md5 "$T")
   sui_loaded && s=yes || s=no
-  log "boot: /product plugin $c, SystemUI loaded it: $s, lift $(settings get system $K | sed "s/null/6/") dp"
+  log "boot: plugin $c (links $(stat -c %h "$T" 2>/dev/null)), SystemUI loaded it: $s, lift $(settings get system $K | sed "s/null/6/") dp, uptime $(cut -d. -f1 /proc/uptime) s"
   [ "$c" = "$NEW" ] || exit 0
   [ -f "$MODDIR/crashed" ] && exit 0
   c0=$(sui_crashes); p0=$(pidof com.android.systemui); t=0
@@ -24,7 +25,7 @@ MODDIR=${0%/*}
       save_crash "boot: SystemUI crashed $n times with plugin v2"
       restore_orig; r=$?
       log "SystemUI crashed $n times (crash log) - old plugin put back (code $r)"
-      kill "$(pidof com.android.systemui)" 2>/dev/null
+      if [ $r = 0 ]; then log "full reboot"; full_reboot; fi
       break
     fi
   done

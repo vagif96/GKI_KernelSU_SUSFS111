@@ -8,15 +8,18 @@ case "$cur" in ''|null) cur=6 ;; esac
 
 c=$(md5 "$T")
 on=0
-if [ "$c" = "$NEW" ] && sui_loaded; then
+if stale; then
+  echo "! Плагин в product уже заменён, но Android держит старый файл"
+  echo "  до ПОЛНОЙ перезагрузки: кнопка питания → «Перезагрузка» (не мягкая)."
+elif [ "$c" = "$NEW" ] && sui_loaded; then
   on=1; echo "- Плагин v2 (остров выше + меню питания): работает."
 elif [ "$c" = "$NEW" ]; then
-  echo "! Плагин v2 в /product, но SystemUI его ещё не загрузил - перезагрузи телефон."
+  echo "! Плагин v2 на месте, но SystemUI его ещё не загрузил - перезагрузи телефон."
 elif [ -f "$MODDIR/crashed" ]; then
   echo "! SystemUI падал с плагином v2 - вернул старый."
   echo "! Пришли мне Загрузки/hos_island_crash.txt."
 else
-  echo "! В /product не плагин v2 (${c:-?}). Переустанови модуль."
+  echo "! Android видит не плагин v2 (${c:-?}). Переустанови модуль и перезагрузись полностью."
 fi
 
 last() {
