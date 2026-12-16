@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Остров и строка состояния</title>
+<style>
+  :root { --bg:#f3f4f6; --card:#ffffff; --fg:#14171a; --dim:#5d646c; --line:#dde1e5; --acc:#2f6fed; --acc-fg:#fff; --warn:#b3261e; --ok:#1b7f3b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121417; --card:#1d2024; --fg:#e8eaed; --dim:#9aa1a9; --line:#30353b; --acc:#7aa7ff; --acc-fg:#0b1530; --warn:#ff8a80; --ok:#7bd88f; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, -apple-system, "Roboto", sans-serif;
+         padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px, env(safe-area-inset-right,0px)) 32px max(16px, env(safe-area-inset-left,0px)); }
+  h1 { font-size:20px; font-weight:600; margin:4px 0 4px; }
+  .sub { color:var(--dim); font-size:13px; margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px 16px; margin:0 0 12px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .label { font-weight:600; }
+  .hint { color:var(--dim); font-size:13px; margin-top:6px; }
+  .val { font-size:30px; font-weight:600; font-variant-numeric:tabular-nums; min-width:5ch; text-align:center; }
+  .val small { font-size:15px; font-weight:500; color:var(--dim); margin-left:2px; }
+  .step { display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .step button { width:52px; height:52px; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--fg); font-size:26px; line-height:1; }
+  .step button:active { background:var(--line); }
+  input[type=range] { width:100%; margin:14px 0 0; accent-color:var(--acc); }
+  label.sw { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:14px; }
+  label.sw input { width:20px; height:20px; accent-color:var(--acc); }
+  .dis { opacity:.45; pointer-events:none; }
+  .actions { display:flex; gap:10px; margin:16px 0 10px; }
+  .actions button { flex:1; height:48px; border-radius:24px; font-size:15px; font-weight:600; border:1px solid var(--line); background:transparent; color:var(--fg); }
+  .actions button.primary { background:var(--acc); color:var(--acc-fg); border-color:var(--acc); }
+  .actions button:disabled { opacity:.5; }
+  #msg { min-height:1.4em; font-size:14px; color:var(--dim); white-space:pre-line; }
+  #msg.err { color:var(--warn); } #msg.ok { color:var(--ok); }
+  .stat { font-size:13px; color:var(--dim); }
+  .stat b { color:var(--fg); font-weight:600; }
+  .link { background:none; border:0; color:var(--acc); font-size:14px; padding:6px 0; }
+</style>
+</head>
+<body>
+<h1>Остров и строка состояния</h1>
+<p class="sub" id="state">Загрузка…</p>
+
+<div class="card">
+  <div class="row"><span class="label">Динамический остров</span></div>
+  <div class="step">
+    <button id="iMinus" aria-label="ниже">−</button>
+    <div class="val" id="iVal">–</div>
+    <button id="iPlus" aria-label="выше">+</button>
+  </div>
+  <input type="range" id="iRange" min="0" max="16" step="1">
+  <div class="hint">Подъём над стоковым положением. 0 = как в стоке, 1 dp ≈ 0,16 мм.</div>
+</div>
+
+<div class="card" id="cardIcons">
+  <div class="row"><span class="label">Значки строки состояния</span></div>
+  <div class="hint">Часы, уведомления, сеть, батарея — вместе.</div>
+  <label class="sw"><input type="checkbox" id="link"> Как у острова (на одной линии)</label>
+  <div id="iconsCtl">
+    <div class="step">
+      <button id="cMinus" aria-label="ниже">−</button>
+      <div class="val" id="cVal">–</div>
+      <button id="cPlus" aria-label="выше">+</button>
+    </div>
+    <input type="range" id="cRange" min="0" max="16" step="1">
+  </div>
+</div>
+
+<div class="actions">
+  <button id="reset">Как в стоке</button>
+  <button id="apply" class="primary">Применить</button>
+</div>
+<div id="msg"></div>
+
+<div class="card stat" id="calcCard">
+  <div>Последний расчёт острова: <b id="calc">–</b></div>
+  <div class="hint">Первое число — верх острова в стоке, второе — сейчас (px).</div>
+  <button class="link" id="restart">Перезапустить панель (если что-то не обновилось)</button>
+</div>
+
+<script>
+const MOD = '/data/adb/modules/hos_island';
+const S = { island: 0, icons: 0, link: true, appliedIsland: null };
+let seq = 0;
+const $ = id => document.getElementById(id);
+
+function sh(cmd) {
+  return new Promise(resolve => {
+    if (typeof ksu === 'undefined' || !ksu.exec) { resolve({ errno: -1, stdout: '', stderr: 'no ksu' }); return; }
+    const cb = 'hos_cb_' + Date.now() + '_' + (seq++);
+    window[cb] = (errno, stdout, stderr) => { delete window[cb]; resolve({ errno, stdout: stdout || '', stderr: stderr || '' }); };
+    try { ksu.exec(cmd, '{}', cb); } catch (e) { delete window[cb]; resolve({ errno: -1, stdout: '', stderr: String(e) }); }
+  });
+}
+function nice(c) { const m = /top (\d+) -> (\d+) px, lift (\d+) dp/.exec(c || ''); return m ? `${m[1]} → ${m[2]} px (подъём ${m[3]} dp)` : c; }
+function kv(text) { const o = {}; text.split('\n').forEach(l => { const i = l.indexOf('='); if (i > 0) o[l.slice(0, i)] = l.slice(i + 1); }); return o; }
+function say(t, cls) { const m = $('msg'); m.textContent = t; m.className = cls || ''; }
+function toast(t) { try { if (typeof ksu !== 'undefined' && ksu.toast) ksu.toast(t); } catch (e) {} }
+const clamp = v => Math.max(0, Math.min(16, v | 0));
+const PLUGIN = {
+  on: 'Плагин острова работает.',
+  stale: 'Плагин заменён, но нужна ПОЛНАЯ перезагрузка (кнопка питания → «Перезагрузка»).',
+  notloaded: 'Плагин на месте, но панель его ещё не загрузила — перезагрузи телефон.',
+  crashed: 'Панель падала с новым плагином — вернул старый. Пришли Загрузки/hos_island_crash.txt.',
+  off: 'Android видит не плагин v2 — переустанови модуль и перезагрузись полностью.'
+};
+
+function render() {
+  if (S.link) S.icons = S.island;
+  $('iVal').innerHTML = S.island + '<small>dp</small>';
+  $('cVal').innerHTML = S.icons + '<small>dp</small>';
+  $('iRange').value = S.island; $('cRange').value = S.icons;
+  $('link').checked = S.link;
+  $('iconsCtl').classList.toggle('dis', S.link);
+}
+function bind(minus, plus, range, key) {
+  $(minus).onclick = () => { S[key] = clamp(S[key] - 1); render(); };
+  $(plus).onclick = () => { S[key] = clamp(S[key] + 1); render(); };
+  $(range).oninput = e => { S[key] = clamp(+e.target.value); render(); };
+}
+bind('iMinus', 'iPlus', 'iRange', 'island');
+bind('cMinus', 'cPlus', 'cRange', 'icons');
+$('link').onchange = e => { S.link = e.target.checked; render(); };
+
+async function load() {
+  const r = await sh(`sh ${MOD}/tune.sh status`);
+  if (r.errno !== 0) { $('state').textContent = r.stderr === 'no ksu' ? 'Меню работает только внутри BakaSU (кнопка WebUI модуля).' : 'Ошибка: ' + (r.stderr || r.errno); return; }
+  const o = kv(r.stdout);
+  S.island = clamp(+o.island); S.icons = clamp(+o.icons); S.appliedIsland = S.island;
+  S.link = S.icons === 0 || S.icons === S.island;
+  $('state').textContent = PLUGIN[o.plugin] || PLUGIN.off;
+  $('calc').textContent = nice(o.calc) || 'ещё не было (появится, когда покажется остров)';
+  render();
+}
+
+async function apply(island, icons) {
+  const btns = ['apply', 'reset', 'restart'].map($);
+  btns.forEach(b => b.disabled = true);
+  say('Применяю…');
+  const r = await sh(`sh ${MOD}/tune.sh set ${island} ${icons}`);
+  if (r.errno !== 0) { say('Не получилось: ' + (kv(r.stdout).error || r.stderr || r.errno), 'err'); btns.forEach(b => b.disabled = false); return; }
+  if (island !== S.appliedIsland) {
+    say('Значки применены. Перезапускаю панель для острова (2–5 с)…');
+    const q = kv((await sh(`sh ${MOD}/tune.sh restart`)).stdout);
+    if (q.calc) $('calc').textContent = nice(q.calc);
+    S.appliedIsland = island;
+  }
+  say(`Готово: остров ${island} dp, значки ${icons} dp.`, 'ok');
+  toast(`Остров ${island} dp, значки ${icons} dp`);
+  btns.forEach(b => b.disabled = false);
+}
+$('apply').onclick = () => apply(S.island, S.icons);
+$('reset').onclick = () => { S.island = 0; S.icons = 0; S.link = true; render(); apply(0, 0); };
+$('restart').onclick = async () => {
+  say('Перезапускаю панель…');
+  const q = kv((await sh(`sh ${MOD}/tune.sh restart`)).stdout);
+  if (q.calc) $('calc').textContent = nice(q.calc);
+  say('Панель перезапущена.', 'ok');
+};
+render();
+load();
+</script>
+</body>
+</html>

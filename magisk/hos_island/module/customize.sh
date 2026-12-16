@@ -4,8 +4,9 @@ command -v ui_print >/dev/null 2>&1 || ui_print() { echo "$1"; }
 MODDIR=$MODPATH
 . "$MODPATH/common.sh"
 OLDM=/data/adb/modules/hos_island
+WROTE=0
 ui_print " "
-ui_print "  Остров выше + меню питания (плагин v2), модуль v5"
+ui_print "  Остров выше + меню питания (плагин v2), модуль v6"
 ui_print " "
 [ "$(md5 "$S")" = "$NEW" ] || abort "! Файл в архиве повреждён - скачай модуль заново."
 # the bind of module v1 (SystemUI never saw it) is taken off so checks see the real file
@@ -29,6 +30,7 @@ else
   put_plugin "$S"; r=$?
   if [ $r != 0 ]; then prod_done; abort "! Запись в product не удалась (код $r)."; fi
   ui_print "- Плагин v2 записан в product (старый сохранён в модуле)."
+  WROTE=1
 fi
 # marker file of the check zip
 rm -f "$MP/.hos_persist"
@@ -40,14 +42,17 @@ if [ -d /data/adb/modules/hos_island_tune ]; then
   touch /data/adb/modules/hos_island_tune/remove
   ui_print "- Старый модуль hos_island_tune удалится при перезагрузке."
 fi
-settings put system $K 6 2>/dev/null
-ui_print "- Подъём острова: 6 dp."
+ui_print "- Новое: меню модуля (WebUI) - высота острова и значков"
+ui_print "  строки состояния с кнопками +/-, применяется сразу."
 ui_print " "
-ui_print "! Нужна ПОЛНАЯ перезагрузка: кнопка питания → «Перезагрузка»."
-ui_print "  Мягкая перезагрузка не подойдёт: MIUI держит старый"
-ui_print "  плагин в памяти, пока не перезапустится ядро."
-ui_print "- После загрузки «Действие» меняет подъём:"
-ui_print "  0 → 2 → 4 → 6 → 8 → 10 → 12 dp по кругу, сразу видно."
+if [ "$WROTE" = 1 ]; then
+  ui_print "! Нужна ПОЛНАЯ перезагрузка: кнопка питания → «Перезагрузка»."
+  ui_print "  Мягкая перезагрузка не подойдёт: MIUI держит старый"
+  ui_print "  плагин в памяти, пока не перезапустится ядро."
+else
+  ui_print "- Перезагрузи телефон, чтобы появилось меню."
+fi
 ui_print "- Если SystemUI с новым плагином упадёт 2 раза за 3 минуты,"
 ui_print "  модуль вернёт старый плагин и сам перезагрузит телефон."
-ui_print "- Удалишь модуль - после полной перезагрузки вернётся старый плагин."
+ui_print "- Удалишь модуль - после полной перезагрузки вернётся старый плагин,"
+ui_print "  а значки встанут на место."

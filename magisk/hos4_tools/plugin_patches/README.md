@@ -70,3 +70,13 @@ for future builds; the APK on the phone still has the old internal name — same
   2 real SystemUI crashes in 3 min (crash log) → old plugin back + full reboot.
   uninstall.sh puts the old plugin back (seen after a reboot). Action = 0→2→…→12 dp + SystemUI restart.
   Or `settings put system hos_island_offset <dp>` and restart SystemUI.
+* Status bar icons (module v6, no SystemUI patch): MiuiSystemUI `status_bar.xml` →
+  `status_bar_contents` is a LinearLayout with gravity center_vertical, padding from
+  `status_bar_padding_top/bottom` (both 0dp; set again in MiuiPhoneStatusBarView.updatePaddings,
+  also used by the keyguard status bar, privacy dot and control-center header). SystemUI's
+  resources.arsc has no `<overlayable>`, so a root-made fabricated overlay works:
+  `cmd overlay fabricate --user 0 --target com.android.systemui --name hos_sbl
+  com.android.systemui:dimen/status_bar_padding_bottom 0x05 <(2*N dp)<<8|1>` +
+  `cmd overlay enable --user 0 com.android.shell:hos_sbl` → icons rise N dp, applied live
+  (config change), kept across reboots (/data/resource-cache). `tune.sh` = backend
+  (status / set <island> <icons> / restart / boot), `webroot/index.html` = KSU WebUI menu.

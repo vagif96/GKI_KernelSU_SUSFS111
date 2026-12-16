@@ -11,6 +11,7 @@ MODDIR=${0%/*}
   sleep 10
   c=$(md5 "$T")
   sui_loaded && s=yes || s=no
+  sh "$MODDIR/tune.sh" boot
   log "boot: plugin $c (links $(stat -c %h "$T" 2>/dev/null)), SystemUI loaded it: $s, lift $(settings get system $K | sed "s/null/6/") dp, uptime $(cut -d. -f1 /proc/uptime) s"
   [ "$c" = "$NEW" ] || exit 0
   [ -f "$MODDIR/crashed" ] && exit 0

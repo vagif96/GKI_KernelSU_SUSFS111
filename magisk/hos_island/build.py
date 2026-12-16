@@ -29,8 +29,11 @@ def add(z, name, blob):
     zi.compress_type = zipfile.ZIP_DEFLATED
     z.writestr(zi, blob)
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-    for name in sorted(os.listdir(src)):
-        add(z, name, open(os.path.join(src, name), 'rb').read())
+    for root, dirs, files in sorted(os.walk(src)):
+        dirs.sort()
+        for f in sorted(files):
+            path = os.path.join(root, f)
+            add(z, os.path.relpath(path, src).replace(os.sep, '/'), open(path, 'rb').read())
     add(z, 'MIUISystemUIPlugin.apk', data)
     add(z, 'orig_5b20ba41.apk', odata)
 print(out, hashlib.md5(open(out, 'rb').read()).hexdigest())
