@@ -36,14 +36,23 @@ for future builds; the APK on the phone still has the old internal name — same
    drawables and the strings / dimen to resources.arsc.
 3. Check: baksmali-diff old vs new — only these methods/classes may differ.
 
-## Island higher (16.12) — `build_island_offset.py`
-* Input: our plugin `5b20ba41` (power menu on the author's update). Output `661f510b`.
-* Only `classes2.dex` changes, one method:
-  `miui/systemui/dynamicisland/data/repository/DynamicIslandSizeRepository.updateCutoutY(F)V`
-  (`smali/DynamicIslandSizeRepository.updateCutoutY.smali`). SystemUI hands the plugin the
-  front-camera centre (cutoutY); the island and its touch area are centred on it. The patch
-  subtracts `Settings.System hos_island_offset` dp (unset = 4, 0 = stock) when cutoutY > 0.
-* Recovery zip: `make_plugin_zip.py <apk> <zip> "plugin: island higher + power menu"`
-  (accepts 5b20ba41 / 442d79f2 / stock 911dd461).
-* Tuning on the phone: module `hos_island_tune` (Action = 0→2→4→6→8 dp + SystemUI restart),
+## Island higher v2 (16.12) — `build_island_offset.py`
+* Input: our plugin `5b20ba41` (power menu on the author's update). Output **`73409ee2`**.
+* Only `classes2.dex` changes, class
+  `miui/systemui/dynamicisland/window/content/DynamicIslandBaseContentView`:
+  `calculateBigIslandY()` sets `islandViewMarginTop = max(cutoutY - islandHeight/2, island_mini_y)`
+  (non-notch phones; island_mini_y = 3 dp); small / big / expanded island and their animations
+  all read that field. The patch calls a new `hosLift(I)I`
+  (`smali/DynamicIslandBaseContentView.hosLift.smali`) right before the field is stored:
+  minus `Settings.System hos_island_offset` dp (unset = 6, 0 = stock), never below 0,
+  logs `HosIsland: top A -> B px, lift N dp`, returns the stock value on any exception.
+* v1 (`661f510b`) lowered cutoutY in `DynamicIslandSizeRepository.updateCutoutY` instead.
+  That also moved the "shrink into camera" shape, and the lift was barely visible / looked
+  like a size change — replaced by v2.
+* SystemUI's cutoutY = its dimen `cut_out_center_y` (93.634px in MiuiSystemUI itself);
+  stock top margin ≈ 93.6 − 102/2 ≈ 42 px at density 3.
+* Recovery zip: `make_plugin_zip.py <apk> <zip> "plugin: island v2 + power menu"`
+  (accepts 5b20ba41 / 661f510b / 442d79f2 / stock 911dd461).
+* Tuning on the phone: module `hos_island_tune` v2 (Action = 0→2→…→12 dp + SystemUI restart,
+  prints the plugin check and the last `HosIsland` log line),
   or `settings put system hos_island_offset <dp>` and restart SystemUI.

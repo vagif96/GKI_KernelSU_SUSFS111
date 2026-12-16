@@ -34,7 +34,7 @@ echo "-- mods (MOD ok / STOCK (mod lost) / CHANGED = new file from the update)"
 chk Settings /system_ext/priv-app/Settings/Settings.apk 7bd0237c34c5375ef8b390465d09f662 9380569b16594145221a1b31264b0a07
 chk PowerKeep /system_ext/app/PowerKeeper/PowerKeeper.apk 95e85998a4cd2c4bfa05e7bae6781854 b3c8cdeed7525a45fb7991ce847b756d
 chk MISettings /product/priv-app/MISettings/MISettings.apk 107448df7ffadd9e6b9e1cab84882c12 6861633d8628a45f492ff35430e84c76
-chk PowerMenu /product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk 661f510b60c5735cf2b9962e05c3df4f 911dd461e675d81d2f7d4f5953585f3e
+chk PowerMenu /product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk 73409ee2746a291c3662ba9313d6095c 911dd461e675d81d2f7d4f5953585f3e
 chk popsicle /product/etc/device_features/popsicle.xml 535d757b38a5a3760f0d117f9efc94e7 d3fb79c4947384e07d8d577507f55a91
 chk buildprop /product/etc/build.prop 3d6458b9e7da5eec067446fcdfdd82ba df41806eaf77c8f5fd3222e1cde945b5
 chk audio /odm/etc/audio_policy_engine_stream_volumes_mi.xml f8ef355ae45dd74e3904a90ffb3d18b2 5828292ff6c33c9976a5fde13e3081da
