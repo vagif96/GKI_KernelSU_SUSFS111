@@ -2,6 +2,7 @@
 T=/product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk
 S=$MODDIR/MIUISystemUIPlugin.apk
 BAK=$MODDIR/orig.apk
+BUNDLED=$MODDIR/orig_5b20ba41.apk
 LOG=$MODDIR/log.txt
 NEW=73409ee2746a291c3662ba9313d6095c
 # plugins v2 may replace (and the backup may be): ours with power menu, island v1, old power menu, stock
@@ -21,7 +22,9 @@ prod_rw() {
   [ -n "$D" ] || return 1
   umount $MP 2>/dev/null; mkdir -p $MP
   blockdev --setrw "$D" 2>/dev/null
-  mount -t ext4 -o ro "$D" $MP || return 2
+  # the 2nd mount must match the superblock state: after a swap in this boot it can stay
+  # read-write (a deleted file still open in SystemUI blocks "remount,ro") - then mount rw
+  mount -t ext4 -o ro "$D" $MP 2>/dev/null || mount -t ext4 -o rw "$D" $MP || return 2
   mount -o remount,rw $MP || { umount $MP; return 3; }
   [ -f "$MP/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk" ] || { prod_done; return 4; }
   return 0

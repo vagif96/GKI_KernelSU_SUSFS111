@@ -59,7 +59,9 @@ for future builds; the APK on the phone still has the old internal name — same
   installer writes the apk into /product itself (RW firmware): the product device is mounted a
   second time at /dev/hos_prod, remounted rw there (/product stays ro), new file + rename
   (or in-place `cat` when there is no room for a second copy), old plugin kept as `orig.apk`
-  in the module. SystemUI is restarted at once and watched 30 s (2 crashes → old plugin back,
+  in the module (`orig_5b20ba41.apk` is bundled for the case /product already holds v2).
+  After a rename the deleted old file stays open in SystemUI, so `remount,ro` fails (EBUSY)
+  and the superblock stays rw until reboot; the second mount then has to be `-o rw`. SystemUI is restarted at once and watched 30 s (2 crashes → old plugin back,
   install aborted). service.sh watchdog after boot (3 self-restarts in 3 min → old plugin back),
   uninstall.sh puts the old plugin back. Action = 0→2→…→12 dp + SystemUI restart.
   Or `settings put system hos_island_offset <dp>` and restart SystemUI.

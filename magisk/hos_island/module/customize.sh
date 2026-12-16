@@ -4,7 +4,7 @@ MODDIR=$MODPATH
 . "$MODPATH/common.sh"
 OLDM=/data/adb/modules/hos_island
 ui_print " "
-ui_print "  Остров выше + меню питания (плагин v2), версия 2"
+ui_print "  Остров выше + меню питания (плагин v2), модуль v4"
 ui_print " "
 [ "$(md5 "$S")" = "$NEW" ] || abort "! Файл в архиве повреждён - скачай модуль заново."
 # the bind of module v1 (SystemUI never saw it) is taken off so checks see the real file
@@ -17,9 +17,12 @@ if [ "$c" = "$NEW" ]; then
   ui_print "- Плагин v2 уже в /product."
   if [ -f "$OLDM/orig.apk" ] && known "$(md5 "$OLDM/orig.apk")"; then
     cp -f "$OLDM/orig.apk" "$BAK" && ui_print "- Копия старого плагина перенесена из прошлой версии модуля."
+  elif [ "$(md5 "$BUNDLED")" = 5b20ba4144f2f67b8a78f60b8f8375e7 ]; then
+    cp -f "$BUNDLED" "$BAK" && ui_print "- Для отката сохранён плагин 5b20ba41 из архива (меню питания)."
   fi
 else
   known "$c" || { prod_done; abort "! Неизвестный плагин в /product ($c) - не трогаю."; }
+  [ -f "$BUNDLED" ] && [ "$(md5 "$BUNDLED")" != 5b20ba4144f2f67b8a78f60b8f8375e7 ] && { prod_done; abort "! Файл в архиве повреждён - скачай модуль заново."; }
   cp -f "$F" "$BAK"
   [ "$(md5 "$BAK")" = "$c" ] || { rm -f "$BAK"; prod_done; abort "! Не удалось сохранить старый плагин - ничего не изменено."; }
   put_plugin "$S"; r=$?
@@ -28,7 +31,7 @@ else
   [ "$INPLACE" = 1 ] && ui_print "  (места в product мало - файл перезаписан на месте, SystemUI может мигнуть)"
 fi
 prod_done
-rm -f "$S"
+rm -f "$S" "$BUNDLED"
 clear_caches
 [ -f "$BAK" ] || ui_print "! Копии старого плагина нет - при удалении модуля откатить нельзя."
 if [ -d /data/adb/modules/hos_island_tune ]; then
