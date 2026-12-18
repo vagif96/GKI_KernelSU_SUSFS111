@@ -19,7 +19,7 @@ SFX=$(getprop ro.boot.slot_suffix)
 PFS=$(mnt /product | awk '{print $3}')
 PDM=$(mnt /product | awk '{print $2}')
 PLG=$(md5 /product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk)
-LAST=$(ls -1 "$UL" 2>/dev/null | sort | tail -n 1)
+LAST=$(ls -1t "$UL" 2>/dev/null | head -n 1)
 {
   echo "== $(date)  uptime $(cut -d' ' -f1 /proc/uptime) s"
   echo "slot_suffix=$SFX  bootconfig: $(grep -o 'androidboot.slot_suffix = "[^"]*"' /proc/bootconfig 2>/dev/null)"
@@ -44,7 +44,7 @@ LAST=$(ls -1 "$UL" 2>/dev/null | sort | tail -n 1)
   echo "== update_engine prefs"
   for f in "$UP"/*; do [ -f "$f" ] && echo "$(basename "$f")=$(head -c 120 "$f" | tr '\n' ' ')"; done
   echo "== update_engine logs"; ls -la "$UL" 2>&1 | tail -n 12
-  for f in $(ls -1 "$UL" 2>/dev/null | sort | tail -n 3); do
+  for f in $(ls -1t "$UL" 2>/dev/null | head -n 3); do
     echo "--- $f"
     grep -aE 'target_slot|source_slot|Update successfully applied|ErrorCode::|kSuccess|SetActiveBootSlot|MarkBootSuccessful|Marking booted slot|Payload|payload_|url|Merge|merge|snapshot' "$UL/$f" 2>/dev/null | cut -c1-260 | tail -n 40
   done
@@ -64,7 +64,7 @@ case "$PFS" in
 esac
 [ "$PLG" = 73409ee2746a291c3662ba9313d6095c ] && ui_print "- Плагин острова v2 на месте" || ui_print "- Плагин острова: другой ($(echo "$PLG" | cut -c1-8))"
 if [ -n "$LAST" ]; then
-  ui_print "- Последнее обновление OTA: ${LAST#update_engine.}"
+  ui_print "- Последний журнал обновлений: $(stat -c %y "$UL/$LAST" 2>/dev/null | cut -c1-16) ($LAST)"
   grep -aq 'Update successfully applied' "$UL/$LAST" 2>/dev/null && ui_print "  (успешно установлено)"
 else
   ui_print "- Журналов обновлений OTA нет"
