@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dynamic island a little higher (v2): patch our power-menu plugin (5b20ba41).
+"""Dynamic island a little higher (v3): patch our power-menu plugin (5b20ba41).
 
 DynamicIslandBaseContentView.calculateBigIslandY() works out the island's top
 margin (islandViewMarginTop) as max(cutoutY - islandHeight/2, island_mini_y);
@@ -9,6 +9,12 @@ the clamp to island_mini_y could eat the lift, so it looked like a size change.
 v2 leaves cutoutY alone and subtracts Settings.System "hos_island_offset" dp
 (default 6 when unset; 0 = stock) from the final top margin, never below 0,
 via a new private method hosLift(I)I that also logs "HosIsland: top A -> B px".
+v3 adds: SystemUI's OLED burn-in guard sends the island a shift every minute
+(4 px left, up, right, down in turn: AvoidScreenBurnInHelper.updateViewForAvoidingScreenBurnIn),
+which looked like the island dropping by itself. A new static hosBurn(View, I)Z reads
+Settings.System "hos_island_burn" (default 0 = island stays put, 1 = stock shift) and logs
+"HosIsland: burn-in shift N ignored"; the reset (-1) still runs. Status bar icons keep the
+system's own shift (that part lives in SystemUI, not in the plugin).
 Only classes2.dex changes; everything else is byte-identical.
 
 usage: build_island_offset.py <plugin_5b20ba41.apk> <smali-tools-dir> <out.apk>
@@ -41,6 +47,20 @@ new = ('    :cond_100\n    :goto_100\n    invoke-direct {p0, v2}, %s->hosLift(I)
        '    move-result v2\n\n    iput v2, p0, %s->islandViewMarginTop:I\n' % (C, C))
 t = t.replace(old, new)
 t = t.rstrip('\n') + '\n\n' + open(os.path.join(HERE, 'smali', 'DynamicIslandBaseContentView.hosLift.smali')).read()
+open(f, 'w').write(t)
+# v3: burn-in shift of the island off unless hos_island_burn = 1
+B = 'Lmiui/systemui/dynamicisland/display/AvoidScreenBurnInHelper;'
+f = os.path.join(w, 's', 'miui/systemui/dynamicisland/display/AvoidScreenBurnInHelper.smali')
+t = open(f).read()
+m = t.split('.method public final updateViewForAvoidingScreenBurnIn(')[1].split('.end method')[0]
+old = ('    const/4 v0, -0x1\n\n    if-eq p2, v0, :cond_46\n\n    const/4 v0, 0x1\n\n    if-eqz p2, :cond_42\n')
+assert m.count(old) == 1 and '.registers 5' in m[:120] and ':cond_49\n' in m and 'hosBurn' not in t
+new = ('    const/4 v0, -0x1\n\n    if-eq p2, v0, :cond_46\n\n'
+       '    invoke-static {p1, p2}, %s->hosBurn(Landroid/view/View;I)Z\n\n'
+       '    move-result v0\n\n    if-eqz v0, :cond_49\n\n'
+       '    const/4 v0, 0x1\n\n    if-eqz p2, :cond_42\n' % B)
+t = t.replace(m, m.replace(old, new))
+t = t.rstrip('\n') + '\n\n' + open(os.path.join(HERE, 'smali', 'AvoidScreenBurnInHelper.hosBurn.smali')).read()
 open(f, 'w').write(t)
 java('smali', 'a', '--api', '34', '-o', os.path.join(w, 'new2.dex'), os.path.join(w, 's'))
 res = apk_patch.rebuild_zip(src, {'classes2.dex': open(os.path.join(w, 'new2.dex'), 'rb').read()}, [])

@@ -4,15 +4,19 @@ S=$MODDIR/MIUISystemUIPlugin.apk
 BAK=$MODDIR/orig.apk
 BUNDLED=$MODDIR/orig_5b20ba41.apk
 LOG=$MODDIR/log.txt
-NEW=73409ee2746a291c3662ba9313d6095c
-# plugins v2 may replace (and the backup may be): ours with power menu, island v1, old power menu, stock
-OK="5b20ba4144f2f67b8a78f60b8f8375e7 661f510b60c5735cf2b9962e05c3df4f 442d79f2c8327526fa9b3997c2f60ffb 911dd461e675d81d2f7d4f5953585f3e"
+NEW=d2aef3bd091fa501b6c13f1f07ec00af
+# plugin v2 (lift only, island still moved by the burn-in guard): replaced by v3, never kept as the backup
+V2=73409ee2746a291c3662ba9313d6095c
+# plugins v3 may replace and the backup may be: ours with power menu, island v1, old power menu, stock
+ORIG_OK="5b20ba4144f2f67b8a78f60b8f8375e7 661f510b60c5735cf2b9962e05c3df4f 442d79f2c8327526fa9b3997c2f60ffb 911dd461e675d81d2f7d4f5953585f3e"
+OK="$ORIG_OK $V2"
 K=hos_island_offset
 MP=/dev/hos_prod
 log() { echo "$(date '+%m-%d %H:%M:%S') $1" >> "$LOG"; }
 md5() { md5sum "$1" 2>/dev/null | awk '{print $1}'; }
 ctx_of() { c=$(ls -Z "$1" 2>/dev/null | awk '{print $1}'); case "$c" in u:*) echo "$c" ;; *) echo u:object_r:system_file:s0 ;; esac; }
 known() { case " $OK " in *" $1 "*) return 0 ;; esac; return 1; }
+known_orig() { case " $ORIG_OK " in *" $1 "*) return 0 ;; esac; return 1; }
 
 # /product (RW firmware, ext4) opened for writing at $MP; /product itself stays read-only.
 # A module bind is not seen by SystemUI (root manager hides module mounts from apps),
@@ -63,7 +67,7 @@ clear_caches() {
 }
 # put the saved old plugin back (crash rescue / uninstall); 0 = restored
 restore_orig() {
-  [ -f "$BAK" ] && known "$(md5 "$BAK")" || return 5
+  [ -f "$BAK" ] && known_orig "$(md5 "$BAK")" || return 5
   prod_rw || return $?
   if [ "$(md5 "$MP/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk")" != "$NEW" ]; then prod_done; return 6; fi
   put_plugin "$BAK"; r=$?

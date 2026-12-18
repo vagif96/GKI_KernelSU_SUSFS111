@@ -68,6 +68,13 @@
   </div>
 </div>
 
+<div class="card">
+  <div class="row"><span class="label">Минутный сдвиг острова</span></div>
+  <label class="sw"><input type="checkbox" id="burn"> Сдвигать остров, как в стоке</label>
+  <div class="hint">Защита OLED от выгорания: раз в минуту система сдвигает строку состояния и остров на 4 px — влево, вверх, вправо, вниз. Поэтому остров «сам опускался». Выключено — остров стоит на месте у камеры; значки система двигает по-прежнему.</div>
+  <div class="hint" id="burnSkip"></div>
+</div>
+
 <div class="actions">
   <button id="reset">Как в стоке</button>
   <button id="apply" class="primary">Применить</button>
@@ -90,7 +97,7 @@
 
 <script>
 const MOD = '/data/adb/modules/hos_island';
-const S = { island: 0, icons: 0, link: true, appliedIsland: null, appliedIcons: null };
+const S = { island: 0, icons: 0, link: true, burn: false, appliedIsland: null, appliedIcons: null, appliedBurn: null };
 let seq = 0;
 const $ = id => document.getElementById(id);
 
@@ -112,7 +119,8 @@ const PLUGIN = {
   stale: 'Плагин заменён, но нужна ПОЛНАЯ перезагрузка (кнопка питания → «Перезагрузка»).',
   notloaded: 'Плагин на месте, но панель его ещё не загрузила — перезагрузи телефон.',
   crashed: 'Панель падала с новым плагином — вернул старый. Пришли Загрузки/hos_island_crash.txt.',
-  off: 'Android видит не плагин v2 — переустанови модуль и перезагрузись полностью.'
+  v2: 'Стоит старый плагин v2 (без защиты от минутного сдвига) — установи модуль заново и перезагрузись полностью.',
+  off: 'Android видит не плагин v3 — переустанови модуль и перезагрузись полностью.'
 };
 
 function render() {
@@ -122,6 +130,7 @@ function render() {
   $('iRange').value = S.island; $('cRange').value = S.icons;
   $('link').checked = S.link;
   $('iconsCtl').classList.toggle('dis', S.link);
+  $('burn').checked = S.burn;
 }
 function bind(minus, plus, range, key) {
   $(minus).onclick = () => { S[key] = clamp(S[key] - 1); render(); };
@@ -131,6 +140,7 @@ function bind(minus, plus, range, key) {
 bind('iMinus', 'iPlus', 'iRange', 'island');
 bind('cMinus', 'cPlus', 'cRange', 'icons');
 $('link').onchange = e => { S.link = e.target.checked; render(); };
+$('burn').onchange = e => { S.burn = e.target.checked; render(); };
 
 async function load() {
   const r = await sh(`sh ${MOD}/tune.sh status`);
@@ -138,29 +148,32 @@ async function load() {
   const o = kv(r.stdout);
   S.island = clamp(+o.island); S.icons = clamp(+o.icons); S.appliedIsland = S.island; S.appliedIcons = o.overlay === 'on' || S.icons === 0 ? S.icons : null;
   S.link = S.icons === 0 || S.icons === S.island;
+  S.burn = o.burn === '1'; S.appliedBurn = S.burn;
+  $('burnSkip').textContent = S.burn ? '' : (o.burnskip ? `Последний пропущенный сдвиг: ${o.burnskip}` : 'Пропущенных сдвигов в журнале пока нет (они раз в минуту, пока виден остров).');
   $('state').textContent = PLUGIN[o.plugin] || PLUGIN.off;
   $('calc').textContent = nice(o.calc) || 'нет в журнале (он короткий) — нажми «Перезапустить панель» ниже';
   render();
 }
 
-async function apply(island, icons) {
+async function apply(island, icons, burn) {
   const btns = ['apply', 'reset', 'restart'].map($);
   btns.forEach(b => b.disabled = true);
   say('Применяю…');
-  const r = await sh(`sh ${MOD}/tune.sh set ${island} ${icons}`);
+  const r = await sh(`sh ${MOD}/tune.sh set ${island} ${icons} ${burn ? 1 : 0}`);
   if (r.errno !== 0) { const o = kv(r.stdout); say('Не получилось: ' + (o.error || r.stderr || r.errno) + (o.detail ? '\n' + o.detail : ''), 'err'); btns.forEach(b => b.disabled = false); return; }
-  if (island !== S.appliedIsland || icons !== S.appliedIcons) {
+  if (island !== S.appliedIsland || icons !== S.appliedIcons || burn !== S.appliedBurn) {
     say('Сохранено. Перезапускаю панель, чтобы она взяла новую высоту (2–5 с)…');
     const q = kv((await sh(`sh ${MOD}/tune.sh restart`)).stdout);
     if (q.calc) $('calc').textContent = nice(q.calc);
-    S.appliedIsland = island; S.appliedIcons = icons;
+    S.appliedIsland = island; S.appliedIcons = icons; S.appliedBurn = burn;
   }
-  say(`Готово: остров ${island} dp, значки ${icons} dp.`, 'ok');
+  if (burn) $('burnSkip').textContent = '';
+  say(`Готово: остров ${island} dp, значки ${icons} dp, минутный сдвиг острова ${burn ? 'как в стоке' : 'выключен'}.`, 'ok');
   toast(`Остров ${island} dp, значки ${icons} dp`);
   btns.forEach(b => b.disabled = false);
 }
-$('apply').onclick = () => apply(S.island, S.icons);
-$('reset').onclick = () => { S.island = 0; S.icons = 0; S.link = true; render(); apply(0, 0); };
+$('apply').onclick = () => apply(S.island, S.icons, S.burn);
+$('reset').onclick = () => { S.island = 0; S.icons = 0; S.link = true; S.burn = true; render(); apply(0, 0, true); };
 $('restart').onclick = async () => {
   say('Перезапускаю панель…');
   const q = kv((await sh(`sh ${MOD}/tune.sh restart`)).stdout);

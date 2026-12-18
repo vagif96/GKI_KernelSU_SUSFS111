@@ -6,7 +6,7 @@ apk, out = sys.argv[1:3]
 title = sys.argv[3] if len(sys.argv) > 3 else 'power menu plugin (3.3)'
 new = hashlib.md5(open(apk, 'rb').read()).hexdigest()
 OK = ('5b20ba4144f2f67b8a78f60b8f8375e7 442d79f2c8327526fa9b3997c2f60ffb 911dd461e675d81d2f7d4f5953585f3e '
-      '661f510b60c5735cf2b9962e05c3df4f')
+      '661f510b60c5735cf2b9962e05c3df4f 73409ee2746a291c3662ba9313d6095c')
 script = r'''#!/sbin/sh
 # [4.0] Power menu plugin -> /product (RW firmware). Checks md5 before and after.
 OUTFD=$2

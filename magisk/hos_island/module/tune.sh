@@ -8,11 +8,15 @@
 #               (app_process as root); enable/disable is plain "cmd overlay". Owner "android",
 #               not com.android.shell: shell-owned fabricated overlays are wiped at every boot.
 #               Value kept in hos_statusbar_offset. SystemUI applies the padding after a restart.
-# usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot | hist [n] | report
+#  burn-in shift: SystemUI (OLED) moves the status bar and the island 4 px every minute
+#               (left, up, right, down). Plugin v3 ignores it for the island unless
+#               Settings.System hos_island_burn = 1 (read at every shift, no restart needed).
+# usage: tune.sh status | set <island_dp> <icons_dp> [burn 0|1] | restart | boot | hist [n] | report
 MODDIR=${0%/*}
 [ -f "$MODDIR/common.sh" ] || MODDIR=/data/adb/modules/hos_island
 . "$MODDIR/common.sh"
 SK=hos_statusbar_offset
+BK=hos_island_burn
 OV=hos_sbl
 OWN=android
 OVID=$OWN:$OV
@@ -22,6 +26,7 @@ MAX=20
 num() { case "$1" in ''|*[!0-9]*) echo "$2" ;; *) echo "$1" ;; esac; }
 island() { num "$(settings get system $K 2>/dev/null)" 6; }
 icons() { num "$(settings get system $SK 2>/dev/null)" 0; }
+burn() { [ "$(settings get system $BK 2>/dev/null)" = 1 ] && echo 1 || echo 0; }
 ov_on() { cmd overlay list com.android.systemui 2>/dev/null | grep -qF "[x] $OVID"; }
 # app_process needs the boot classpath; a root shell started from an app may not carry it
 env_fix() {
@@ -54,6 +59,7 @@ set_icons() {
 plugin_state() {
   if stale; then echo stale
   elif [ "$(md5 "$T")" = "$NEW" ]; then sui_loaded && echo on || echo notloaded
+  elif [ "$(md5 "$T")" = "$V2" ]; then echo v2
   elif [ -f "$MODDIR/crashed" ]; then echo crashed
   else echo off; fi
 }
@@ -72,18 +78,22 @@ case "$1" in
   status)
     ov_on && o=on || o=off
     echo "island=$(island)"; echo "icons=$(icons)"; echo "overlay=$o"; echo "plugin=$(plugin_state)"
+    echo "burn=$(burn)"
+    # time of the last minute shift the plugin ignored (proof that v3 is at work)
+    echo "burnskip=$(logcat -d -v time -s HosIsland:I 2>/dev/null | grep 'burn-in shift' | tail -n 1 | awk '{print $2}' | cut -d. -f1)"
     echo "calc=$(calc)" ;;
   set)
-    i=$(num "$2" x); c=$(num "$3" x)
-    { [ "$i" = x ] || [ "$c" = x ] || [ "$i" -gt $MAX ] || [ "$c" -gt $MAX ]; } && { echo "error=bad value"; exit 1; }
+    i=$(num "$2" x); c=$(num "$3" x); b=$(num "$4" "$(burn)")
+    { [ "$i" = x ] || [ "$c" = x ] || [ "$i" -gt $MAX ] || [ "$c" -gt $MAX ] || [ "$b" -gt 1 ]; } && { echo "error=bad value"; exit 1; }
     settings put system $K "$i"
+    settings put system $BK "$b"
     # icons: touch the overlay only when something changes (re-registering reloads SystemUI resources)
     if [ "$c" -gt 0 ] && [ "$c" = "$(icons)" ] && ov_on; then :
     elif [ "$c" = 0 ] && ! ov_on; then settings put system $SK 0
     else set_icons "$c" || { echo "error=overlay"; echo "detail=$(echo "$ERR" | tr '\n' ' ' | cut -c1-300)"; log "menu: icons overlay failed: $ERR"; exit 2; }
     fi
-    log "menu: island $i dp, icons $c dp"
-    echo "island=$i"; echo "icons=$c" ;;
+    log "menu: island $i dp, icons $c dp, burn-in shift $b"
+    echo "island=$i"; echo "icons=$c"; echo "burn=$b" ;;
   restart)
     restart_sui ;;
   boot)
@@ -104,7 +114,7 @@ case "$1" in
     p=$(pidof com.android.systemui)
     {
       echo "== $(date) uptime $(cut -d' ' -f1 /proc/uptime) s, build $(getprop ro.build.version.incremental)"
-      echo "island=$(island) icons=$(icons) plugin=$(plugin_state) overlay=$(ov_on && echo on || echo off)"
+      echo "island=$(island) icons=$(icons) burn=$(burn) plugin=$(plugin_state) overlay=$(ov_on && echo on || echo off)"
       echo "wm: $(wm size | tr '\n' ' ') $(wm density | tr '\n' ' ')"
       echo "== plugin package"; pm path miui.systemui.plugin 2>&1
       dumpsys package miui.systemui.plugin 2>/dev/null | grep -E 'versionCode|codePath=|lastUpdateTime|firstInstallTime' | sort -u
@@ -122,5 +132,5 @@ case "$1" in
     chown 1023:1023 "$R" 2>/dev/null; chmod 0664 "$R"; chcon u:object_r:media_rw_data_file:s0 "$R" 2>/dev/null
     log "report saved ($(wc -c < "$R") bytes)"
     echo "file=hos_island_log.txt"; echo "size=$(wc -c < "$R")" ;;
-  *) echo "usage: tune.sh status | set <island_dp> <icons_dp> | restart | boot | hist [n] | report"; exit 1 ;;
+  *) echo "usage: tune.sh status | set <island_dp> <icons_dp> [burn 0|1] | restart | boot | hist [n] | report"; exit 1 ;;
 esac

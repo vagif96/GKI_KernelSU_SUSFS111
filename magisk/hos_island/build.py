@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Pack module/ + plugin v2 into hos_island_KSU.zip (one file: plugin + height tuning).
-usage: build.py <MIUISystemUIPlugin_73409ee2.apk> <MIUISystemUIPlugin_5b20ba41.apk> [out.zip]
+"""Pack module/ + plugin v3 into hos_island_KSU.zip (one file: plugin + height tuning).
+usage: build.py <MIUISystemUIPlugin_d2aef3bd.apk> <MIUISystemUIPlugin_5b20ba41.apk> [out.zip]
        (5b20ba41 = our power-menu plugin, bundled as the rollback copy)
        build.py --diag [out.zip]   -> hos_island_diag_KSU.zip (report at install time, then aborts)
 The apk is built by hos4_tools/plugin_patches/build_island_offset.py (not kept in git)."""
@@ -19,7 +19,7 @@ if sys.argv[1] == '--diag':
 apk, orig = sys.argv[1:3]
 out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(here, 'hos_island_KSU.zip')
 data = open(apk, 'rb').read()
-assert hashlib.md5(data).hexdigest() == '73409ee2746a291c3662ba9313d6095c', 'not plugin v2 73409ee2'
+assert hashlib.md5(data).hexdigest() == 'd2aef3bd091fa501b6c13f1f07ec00af', 'not plugin v3 d2aef3bd'
 odata = open(orig, 'rb').read()
 assert hashlib.md5(odata).hexdigest() == '5b20ba4144f2f67b8a78f60b8f8375e7', 'not plugin 5b20ba41'
 src = os.path.join(here, 'module')

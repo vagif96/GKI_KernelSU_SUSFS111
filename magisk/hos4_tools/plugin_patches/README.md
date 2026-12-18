@@ -36,6 +36,27 @@ for future builds; the APK on the phone still has the old internal name — same
    drawables and the strings / dimen to resources.arsc.
 3. Check: baksmali-diff old vs new — only these methods/classes may differ.
 
+## Island v3 (18.12) — no minute shift, same `build_island_offset.py`
+* Output **`d2aef3bd`** (v2 `73409ee2` + one more patch in classes2, nothing else differs).
+* Cause of "the island drops by itself": SystemUI `com.miui.systemui.display.OLEDScreenHelper`
+  (only when `ro.vendor.display.type` / `ro.display.type` = oled, screen on, no keyguard) runs a
+  handler every `mInterval` = 60000 ms: direction 0..3 = left, up, right, down by `mPixels` = 4 px,
+  cumulative `setTranslationX/Y` on the nav handle (0x7f0b082c) and the status bar window view
+  (0x7f0b0b52, holds the icons), and `DynamicIslandPluginController.updateScreenHelperInfo(dir, true)`
+  → plugin bundle `action_avoid_screen_burn_in_tran` → `AvoidScreenBurnInHelper`
+  .updateViewForAvoidingScreenBurnIn(view, dir): the island content view moves 4 px
+  (`translationStep`, default `CONSTANT_STEP_PX` 4) the same way. Screen off → stop → all
+  translations 0, dir -1 → AvoidScreenReset. Seen in the 18.12 report: the action every 60 s.
+* The broadcast `systemui.oled.strategy` (extras interval / pixels) that could change the
+  step is registered only when `debug.sysui` is true (MiuiDebugConfig.DEBUG) — not usable.
+* v3: `updateViewForAvoidingScreenBurnIn` calls a new static
+  `hosBurn(View, I)Z` (`smali/AvoidScreenBurnInHelper.hosBurn.smali`) after the reset branch:
+  Settings.System `hos_island_burn` = 0 (default) → return (island stays put, logs
+  `HosIsland: burn-in shift N ignored`); 1 or any exception → stock shift. The status bar icons
+  keep the SystemUI shift (that code is in MiuiSystemUI.apk, not patched).
+* Recovery zip: `make_plugin_zip.py <apk> <zip> "plugin: island v3 + power menu"` (now also
+  accepts v2 `73409ee2`). Module v6.5 replaces v2 by v3 and keeps the pre-v2 backup.
+
 ## Island higher v2 (16.12) — `build_island_offset.py`
 * Input: our plugin `5b20ba41` (power menu on the author's update). Output **`73409ee2`**.
 * Only `classes2.dex` changes, class

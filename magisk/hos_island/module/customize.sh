@@ -1,4 +1,4 @@
-# install time (root manager): writes plugin v2 into the product partition, keeps the old one in
+# install time (root manager): writes plugin v3 into the product partition, keeps the old one in
 # the module. Android sees it after a FULL reboot (MIUI overlay over /product/app caches the old file).
 command -v ui_print >/dev/null 2>&1 || ui_print() { echo "$1"; }
 MODDIR=$MODPATH
@@ -6,7 +6,7 @@ MODDIR=$MODPATH
 OLDM=/data/adb/modules/hos_island
 WROTE=0
 ui_print " "
-ui_print "  Остров выше + меню питания (плагин v2), модуль v6.4"
+ui_print "  Остров выше + меню питания (плагин v3), модуль v6.5"
 ui_print " "
 [ "$(md5 "$S")" = "$NEW" ] || abort "! Файл в архиве повреждён - скачай модуль заново."
 # the bind of module v1 (SystemUI never saw it) is taken off so checks see the real file
@@ -16,8 +16,8 @@ prod_rw; r=$?
 F=$MP/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk
 c=$(md5 "$F")
 if [ "$c" = "$NEW" ]; then
-  ui_print "- Плагин v2 уже записан в product."
-  if [ -f "$OLDM/orig.apk" ] && known "$(md5 "$OLDM/orig.apk")"; then
+  ui_print "- Плагин v3 уже записан в product."
+  if [ -f "$OLDM/orig.apk" ] && known_orig "$(md5 "$OLDM/orig.apk")"; then
     cp -f "$OLDM/orig.apk" "$BAK" && ui_print "- Копия старого плагина перенесена из прошлой версии модуля."
   elif [ "$(md5 "$BUNDLED")" = 5b20ba4144f2f67b8a78f60b8f8375e7 ]; then
     cp -f "$BUNDLED" "$BAK" && ui_print "- Для отката сохранён плагин 5b20ba41 из архива (меню питания)."
@@ -25,11 +25,18 @@ if [ "$c" = "$NEW" ]; then
 else
   known "$c" || { prod_done; abort "! Неизвестный плагин в product ($c) - не трогаю."; }
   [ -f "$BUNDLED" ] && [ "$(md5 "$BUNDLED")" != 5b20ba4144f2f67b8a78f60b8f8375e7 ] && { prod_done; abort "! Файл в архиве повреждён - скачай модуль заново."; }
-  cp -f "$F" "$BAK"
-  [ "$(md5 "$BAK")" = "$c" ] || { rm -f "$BAK"; prod_done; abort "! Не удалось сохранить старый плагин - ничего не изменено."; }
+  if [ "$c" = "$V2" ]; then
+    # update from plugin v2: the backup stays the plugin from before v2
+    if [ -f "$OLDM/orig.apk" ] && known_orig "$(md5 "$OLDM/orig.apk")"; then cp -f "$OLDM/orig.apk" "$BAK"
+    elif [ "$(md5 "$BUNDLED")" = 5b20ba4144f2f67b8a78f60b8f8375e7 ]; then cp -f "$BUNDLED" "$BAK"; fi
+    ui_print "- В product стоит плагин v2 - меняю на v3."
+  else
+    cp -f "$F" "$BAK"
+    [ "$(md5 "$BAK")" = "$c" ] || { rm -f "$BAK"; prod_done; abort "! Не удалось сохранить старый плагин - ничего не изменено."; }
+  fi
   put_plugin "$S"; r=$?
   if [ $r != 0 ]; then prod_done; abort "! Запись в product не удалась (код $r)."; fi
-  ui_print "- Плагин v2 записан в product (старый сохранён в модуле)."
+  ui_print "- Плагин v3 записан в product (старый сохранён в модуле)."
   WROTE=1
 fi
 # marker file of the check zip
@@ -45,6 +52,8 @@ fi
 ui_print "- Меню модуля (WebUI): высота острова и значков"
 ui_print "  строки состояния кнопками +/-; после «Применить»"
 ui_print "  панель перезапускается сама (2-5 с)."
+ui_print "- v3: остров больше не сдвигается раз в минуту"
+ui_print "  (защита OLED от выгорания); вернуть - в меню."
 # the installed module gets the new menu right away (the root manager swaps the folder at reboot)
 MENU=0
 if [ "$WROTE" = 0 ] && [ -d "$OLDM" ] && [ -f "$OLDM/common.sh" ]; then
