@@ -22,6 +22,7 @@ BN=/dev/block/by-name; [ -d $BN ] || BN=/dev/block/bootdevice/by-name
 # partitions of the whole flash: name and size in bytes (sysfs size is in 512-byte sectors)
 parts() {
   for p in $BN/*; do
+    case "${p##*/}" in sd[a-z]|sd[a-z][a-z]) continue ;; esac
     d=$(readlink -f "$p"); s=$(cat "/sys/class/block/${d##*/}/size" 2>/dev/null)
     echo "${p##*/} ${s:-0}"
   done
@@ -52,9 +53,7 @@ $(df -k /data 2>/dev/null | awk 'NR > 1 { printf "%.0f %.0f %.0f\n", $2 * 1024, 
 EOF2
 # no UFS LUNs in sysfs: fall back to the sum of the partitions
 awk -v f="$FLASH" -v p="$P_ALL" 'BEGIN { exit !(f < p) }' && FLASH=$P_ALL
-# total shown by Android settings: (data + system size) rounded up to 2^k GB (FileUtils.roundStorageSize)
 ROOT=$(df -k / 2>/dev/null | awk 'NR > 1 { printf "%.0f", $2 * 1024; exit }')
-ROUND=$(awk -v d="$D_SIZE" -v r="${ROOT:-0}" 'BEGIN { v = 1; while (v * 1e9 < d + r) v *= 2; printf "%.0f", v * 1e9 }')
 # leftovers of OTA updates on /data (downloaded payloads, snapshot COW images)
 OTA_DIRS="/data/ota_package /data/ota /data/gsi /data/misc/update_engine /data/misc/snapshotctl_log"
 OTA=$(for d in $OTA_DIRS; do [ -d "$d" ] && du -sk "$d" 2>/dev/null; done | awk '{ t += $1 * 1024 } END { printf "%.0f", t }')
@@ -107,7 +106,7 @@ M_ALL=$(echo "$MEDIA" | awk '$2 == "/data/media/0" { printf "%.0f", $1 * 1024 }'
   echo "$PARTS" | awk '$1 ~ /_b$/ { printf "%s %.1fMB; ", $1, $2 * 512 / 1e6 }'; echo
   echo "== super content: slot A $(gb $L_A) GB, slot B $(gb $L_B) GB, cow $(gb $L_COW) GB, other $(gb $L_OTHER) GB"
   echo "slot B in super: ${B_PARTS:-none}"
-  echo "== /data: size $(gb $D_SIZE) GB, used $(gb $D_USED) GB, free $(gb $D_FREE) GB; / size $(gb ${ROOT:-0}) GB; settings total $(gb $ROUND) GB"
+  echo "== /data: size $(gb $D_SIZE) GB, used $(gb $D_USED) GB, free $(gb $D_FREE) GB; / size $(gb ${ROOT:-0}) GB"
   df -h /data 2>&1 | tail -n 1
   echo "== OTA leftovers: $(gb $OTA) GB"
   for d in $OTA_DIRS; do [ -d "$d" ] && echo "  $d $(du -sk "$d" 2>/dev/null | awk '{ printf "%.2f GB", $1 * 1024 / 1e9 }')"; done
@@ -122,47 +121,47 @@ M_ALL=$(echo "$MEDIA" | awk '$2 == "/data/media/0" { printf "%.0f", $1 * 1024 }'
 } > "$R" 2>&1
 chown 1023:1023 "$R" 2>/dev/null; chmod 0664 "$R"; chcon u:object_r:media_rw_data_file:s0 "$R" 2>/dev/null
 
+say() { ui_print "$1"; echo "$1" >> "$R"; }
+echo "== summary (shown on screen)" >> "$R"
 case "$SFX" in _a) S=A ;; _b) S=B ;; *) S="? ($SFX)" ;; esac
-ui_print " "
-ui_print "  Проверка слотов A/B и памяти (ничего не меняет)"
-ui_print " "
-ui_print "- Телефон сейчас загружен со слота: $S"
+say " "
+say "  Проверка слотов A/B и памяти (ничего не меняет)"
+say " "
+say "- Телефон сейчас загружен со слота: $S"
 case "$PFS" in
-  ext4) ui_print "- Система на нём: RW (product ext4, раздел $PDM)" ;;
-  erofs) ui_print "- Система на нём: НЕ RW (product erofs, раздел $PDM)" ;;
-  *) ui_print "- product: ${PFS:-?} ($PDM)" ;;
+  ext4) say "- Система на нём: RW (product ext4, раздел $PDM)" ;;
+  erofs) say "- Система на нём: НЕ RW (product erofs, раздел $PDM)" ;;
+  *) say "- product: ${PFS:-?} ($PDM)" ;;
 esac
 case "$PLG" in
-  d2aef3bd091fa501b6c13f1f07ec00af) ui_print "- Плагин острова v3 на месте" ;;
-  73409ee2746a291c3662ba9313d6095c) ui_print "- Плагин острова v2 на месте" ;;
-  *) ui_print "- Плагин острова: другой ($(echo "$PLG" | cut -c1-8))" ;;
+  d2aef3bd091fa501b6c13f1f07ec00af) say "- Плагин острова v3 на месте" ;;
+  73409ee2746a291c3662ba9313d6095c) say "- Плагин острова v2 на месте" ;;
+  *) say "- Плагин острова: другой ($(echo "$PLG" | cut -c1-8))" ;;
 esac
 if [ -n "$LAST" ]; then
-  ui_print "- Последний журнал обновлений: $(stat -c %y "$UL/$LAST" 2>/dev/null | cut -c1-16) ($LAST)"
-  grep -aq 'Update successfully applied' "$UL/$LAST" 2>/dev/null && ui_print "  (успешно установлено)"
+  say "- Последний журнал обновлений: $(stat -c %y "$UL/$LAST" 2>/dev/null | cut -c1-16) ($LAST)"
+  grep -aq 'Update successfully applied' "$UL/$LAST" 2>/dev/null && say "  (успешно установлено)"
 else
-  ui_print "- Журналов обновлений OTA нет"
+  say "- Журналов обновлений OTA нет"
 fi
-ui_print " "
-ui_print "  Память"
-ui_print "- Вся память телефона: $(gb $FLASH) ГБ"
-ui_print "  твои данные (userdata): $(gb $P_DATA) ГБ"
-ui_print "  остальное (система обоих слотов, модем, прошивки): $(gb $(awk -v f=$FLASH -v u=$P_DATA 'BEGIN { printf "%.0f", f - u }')) ГБ"
-ui_print "- super (общий для A и B): $(gb $L_SIZE) ГБ"
-ui_print "  слот A: $(gb $L_A) ГБ, слот B: $(gb $L_B) ГБ"
+say " "
+say "  Память"
+say "- Вся память телефона: $(gb $FLASH) ГБ"
+say "  твои данные (userdata): $(gb $P_DATA) ГБ"
+say "  остальное (система обоих слотов, модем, прошивки): $(gb $(awk -v f=$FLASH -v u=$P_DATA 'BEGIN { printf "%.0f", f - u }')) ГБ"
+say "- super (общий для A и B): $(gb $L_SIZE) ГБ"
+say "  слот A: $(gb $L_A) ГБ, слот B: $(gb $L_B) ГБ"
 if awk -v b="$L_B" 'BEGIN { exit !(b < 1e6) }'; then
-  ui_print "  => на слоте B в super ничего нет"
+  say "  => на слоте B в super ничего нет"
 else
-  ui_print "  => на слоте B есть копия системы"
+  say "  => на слоте B есть копия системы"
 fi
-ui_print "- Постоянные разделы слота B (boot, modem…): $(gb $P_B) ГБ"
-ui_print "  (есть всегда, размер не меняется, под медиа не отдать)"
-ui_print "- В настройках Android всего $(gb $ROUND) ГБ; всё, что не раздел"
-ui_print "  данных ($(gb $(awk -v a=$ROUND -v d=$D_SIZE 'BEGIN { printf "%.0f", a - d }')) ГБ), плюс служебные файлы Android"
-ui_print "  показываются там как «Система»"
-ui_print "- Раздел данных: $(gb $D_SIZE) ГБ, занято $(gb $D_USED), свободно $(gb $D_FREE)"
-[ -n "$M_ALL" ] && ui_print "  из них медиа (фото, видео, загрузки…): $(gb $M_ALL) ГБ"
-awk -v o="$OTA" 'BEGIN { exit !(o > 50e6) }' && ui_print "- Остатки обновлений OTA в данных: $(gb $OTA) ГБ"
-ui_print " "
-ui_print "- Подробно: Загрузки/hos_slot_check.txt - пришли файл."
+say "- Постоянные разделы слота B (boot, modem…): $(gb $P_B) ГБ"
+say "  (есть всегда, размер не меняется, под медиа не отдать)"
+say "- Раздел данных: $(gb $D_SIZE) ГБ, занято $(gb $D_USED), свободно $(gb $D_FREE)"
+[ -n "$M_ALL" ] && say "  из них медиа (фото, видео, загрузки…): $(gb $M_ALL) ГБ"
+awk -v o="$OTA" 'BEGIN { exit !(o > 50e6) }' && say "- Остатки обновлений OTA в данных: $(gb $OTA) ГБ"
+say " "
+say "- Подробно: Загрузки/hos_slot_check.txt - пришли файл."
+sleep 2
 abort "- Проверка закончена, модуль не устанавливается (так и задумано)."
