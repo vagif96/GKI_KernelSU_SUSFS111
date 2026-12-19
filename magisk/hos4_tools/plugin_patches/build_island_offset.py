@@ -15,9 +15,11 @@ which looked like the island dropping by itself. A new static hosBurn(View, I)Z 
 Settings.System "hos_island_burn" (default 0 = island stays put, 1 = stock shift) and logs
 "HosIsland: burn-in shift N ignored"; the reset (-1) still runs. Status bar icons keep the
 system's own shift (that part lives in SystemUI, not in the plugin).
+v4 (19.12, baked into the system without the module): the same code, only the default lift
+when hos_island_offset is unset is 4 dp instead of 6 (5th argument; 6 rebuilds v3 d2aef3bd).
 Only classes2.dex changes; everything else is byte-identical.
 
-usage: build_island_offset.py <plugin_5b20ba41.apk> <smali-tools-dir> <out.apk>
+usage: build_island_offset.py <plugin_5b20ba41.apk> <smali-tools-dir> <out.apk> [default_lift_dp=6]
 """
 import hashlib, os, shutil, subprocess, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,10 +27,19 @@ sys.path.insert(0, os.path.join(HERE, '..', '..', 'hos_settings_lib'))
 import apk_patch  # noqa: E402
 
 base, tools, out = sys.argv[1:4]
+LIFT = int(sys.argv[4]) if len(sys.argv) > 4 else 6
+assert 0 <= LIFT <= 7, 'const/4 range'
 src = open(base, 'rb').read()
 assert hashlib.md5(src).hexdigest() == '5b20ba4144f2f67b8a78f60b8f8375e7', 'not our plugin 5b20ba41'
 jars = ['dexlib2-2.5.2.jar', 'util-2.5.2.jar', 'guava-28.1-jre.jar', 'jcommander-1.78.jar',
         'antlr-runtime-3.5.2.jar', 'ST4-4.0.8.jar']
+def lift_smali():
+    t = open(os.path.join(HERE, 'smali', 'DynamicIslandBaseContentView.hosLift.smali')).read()
+    o = '    const/4 v3, 0x6\n'
+    assert t.count(o) == 1
+    return t.replace(o, '    const/4 v3, 0x%x\n' % LIFT)
+
+
 def java(tool, *args):
     cp = os.pathsep.join(os.path.join(tools, j) for j in [tool + '-2.5.2.jar'] + jars)
     subprocess.run(['java', '-cp', cp, 'org.jf.%s.Main' % tool] + list(args), check=True,
@@ -46,7 +57,7 @@ assert 'hosLift' not in t and '.registers 11' in t.split('.method public final c
 new = ('    :cond_100\n    :goto_100\n    invoke-direct {p0, v2}, %s->hosLift(I)I\n\n'
        '    move-result v2\n\n    iput v2, p0, %s->islandViewMarginTop:I\n' % (C, C))
 t = t.replace(old, new)
-t = t.rstrip('\n') + '\n\n' + open(os.path.join(HERE, 'smali', 'DynamicIslandBaseContentView.hosLift.smali')).read()
+t = t.rstrip('\n') + '\n\n' + lift_smali()
 open(f, 'w').write(t)
 # v3: burn-in shift of the island off unless hos_island_burn = 1
 B = 'Lmiui/systemui/dynamicisland/display/AvoidScreenBurnInHelper;'

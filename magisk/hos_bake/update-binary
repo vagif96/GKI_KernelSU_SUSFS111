@@ -1,0 +1,26 @@
+#!/sbin/sh
+# recovery: same work as customize.sh does under KernelSU (core.sh), English on screen
+OUTFD=$2
+ZIP=$3
+ui_print() { echo "ui_print $1" > /proc/self/fd/$OUTFD; echo "ui_print" > /proc/self/fd/$OUTFD; }
+D=/tmp/hos_bake
+rm -rf $D; mkdir -p $D
+unzip -o "$ZIP" -d $D >/dev/null 2>&1
+[ -f $D/core.sh ] && [ -f $D/mode.sh ] || { ui_print "! zip damaged - download it again"; exit 1; }
+HOS_ENV=rec
+REP=/tmp/hos_bake.txt
+. $D/mode.sh
+. $D/core.sh
+ui_print " "
+ui_print "=========================================="
+ui_print "  17 Pro Max - $TITLE_EN"
+ui_print "=========================================="
+hos_main; rc=$?
+if [ -d /data/media/0/Download ]; then
+  cp -f $REP /data/media/0/Download/hos_bake.txt 2>/dev/null
+  ui_print "- report: Download/hos_bake.txt"
+fi
+cd /
+rm -rf $D
+if [ $rc = 0 ]; then ui_print "- DONE. Reboot to system."; else ui_print "! Something failed, see the report."; fi
+exit $rc
