@@ -3,11 +3,12 @@
 # make_zip.py) sets HOS_MODE=bake|undo, the md5 of what is written and of what may be replaced.
 #
 # bake: island + status bar icons go into the system itself, no module needed afterwards
+#   (recovery is the main way; under KernelSU it runs at install time and stops the install)
 #   /product    MIUISystemUIPlugin.apk -> plugin v4 (island lift 4 dp by default, burn-in shift off)
 #   /system_ext MiuiSystemUI.apk       -> 3 x 4 bytes in place: status_bar_padding_bottom 0 -> 20 dp
 #                                         (+ the CRC of resources.arsc), size and the rest unchanged
-#   the icons overlay android:hos_sbl is dropped (only after SystemUI is seen giving 20 dp without
-#   it), the hos_island module is detached WITHOUT its uninstall.sh (that one would put the old
+#   the icons overlay android:hos_sbl is dropped (KernelSU: only after SystemUI is seen giving 20 dp
+#   without it; recovery: its file is deleted), the hos_island module is detached WITHOUT its uninstall.sh (that one would put the old
 #   plugin back)
 # undo: plugin 5b20ba41 (power menu, no island changes) + SystemUI stock bytes, overlay dropped.
 # Every file is checked by md5 before (only known versions are touched) and after writing.
@@ -231,11 +232,13 @@ hos_main() {
     rm -rf $DATA/system/package_cache/* 2>/dev/null
     rm -f $DATA/dalvik-cache/arm64/*MIUISystemUIPlugin* 2>/dev/null
     note "package cache and plugin dalvik cache cleared"
+    # recovery: no Android to ask, the overlay file is deleted and Android drops the overlay on boot
+    if [ "$HOS_ENV" = rec ] && [ -n "$(ls $DATA/resource-cache/ 2>/dev/null | grep hos_sbl)" ]; then
+      rm -f $DATA/resource-cache/*hos_sbl* 2>/dev/null
+      say "- Наложение значков удалено" "- Icons overlay removed (icons now come from SystemUI itself)"
+    fi
   else
-    say "- /data не подключена: модуль hos_island удали в менеджере после загрузки" "- /data not mounted: after boot remove module hos_island in the root manager, wipe Dalvik cache"
-  fi
-  if [ "$HOS_ENV" = rec ] && [ "$HOS_MODE" = bake ]; then
-    say "- Наложение значков (если есть) осталось, оно не мешает" "- Icons overlay (if any) left as is: same value, harmless"
+    say "- /data не подключена: модуль hos_island удали в менеджере после загрузки" "- /data not readable here: after boot delete module hos_island in the root manager (safe now, nothing is rolled back)"
   fi
   if [ "$HOS_ENV" = ksu ] && [ $rc = 0 ]; then
     if [ "$HOS_MODE" = bake ]; then
