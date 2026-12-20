@@ -1,0 +1,6 @@
+id=hos_pull
+name=SystemUI в Загрузки
+version=v1
+versionCode=1
+author=hos4
+description=Один раз при установке копирует MiuiSystemUI.apk в Download (MiuiSystemUI_34.apk) с проверкой md5. Сам модуль не ставится.
