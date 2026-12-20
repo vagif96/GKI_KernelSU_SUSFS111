@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Status bar icons a little higher, baked into SystemUI itself (no overlay, no module).
 
-MiuiSystemUI.apk (eb9616fe, OS4.0.7.0.XEOEUXM) keeps resources.arsc STORED (not compressed),
+MiuiSystemUI.apk (eb9616fe = 3.3, c2be3657 = 3.4; OS4.0.7.0.XEOEUXM) keeps resources.arsc STORED,
 so dimen/status_bar_padding_bottom (0x7f071935, one default-config compact entry, 0dp) is
 4 bytes at a fixed place in the file.  The patch is 3 in-place writes of 4 bytes each, the
 file size and everything else stay as they are:
@@ -13,7 +13,7 @@ reads certificates from system partitions without verifying the digests, like th
 Because nothing moves, the patch can be written with dd while SystemUI is running and needs
 no free space on system_ext.  Undo = the same 3 writes with the old bytes.
 
-usage: sui_patch.py <MiuiSystemUI_eb9616fe.apk> <out-dir> [dp=20] [--apk out.apk]
+usage: sui_patch.py <MiuiSystemUI.apk (eb9616fe or c2be3657)> <out-dir> [dp=20] [--apk out.apk]
   out-dir gets sui.map ("name offset" per line) and name.old / name.new (4 bytes each),
   and prints the md5 of the patched file.  --apk also writes the whole patched APK (repack)."""
 import hashlib, os, struct, sys, zlib
@@ -21,7 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'hos_settings_lib'))
 import apk_patch as A  # noqa: E402
 
-STOCK = 'eb9616fe1ad440ddd84e603439ba6551'
+STOCK = {'eb9616fe1ad440ddd84e603439ba6551': '3.3',
+         'c2be3657a4fd2ab61c9eee65f8626aa0': '3.4 (17.03.260226)'}
 RID = 0x7f071935
 
 
@@ -130,7 +131,9 @@ if __name__ == '__main__':
     sui, outdir = args[:2]
     dp = int(args[2]) if len(args) > 2 else 20
     src = open(sui, 'rb').read()
-    assert hashlib.md5(src).hexdigest() == STOCK, 'not MiuiSystemUI eb9616fe'
+    m = hashlib.md5(src).hexdigest()
+    assert m in STOCK, 'unknown MiuiSystemUI %s' % m
+    print('stock', m, STOCK[m])
     out, writes = build(src, dp)
     os.makedirs(outdir, exist_ok=True)
     with open(os.path.join(outdir, 'sui.map'), 'w') as m:

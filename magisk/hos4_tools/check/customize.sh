@@ -12,7 +12,7 @@ mkdir -p "${OUT%/*}"
 say() { ui_print "$1"; echo "$1" >> "$OUT"; }
 rep() { echo "$1" >> "$OUT"; }
 md5() { md5sum "$1" 2>/dev/null | cut -d' ' -f1; }
-# md5 = label (mod: ours; 33: stock 3.3)
+# md5 = label (mod: ours; 33: stock 3.3; 34: stock 3.4, the mod for it exists)
 KNOWN="
 7bd0237c34c5375ef8b390465d09f662 mod Settings v8
 9380569b16594145221a1b31264b0a07 33 Settings
@@ -27,8 +27,10 @@ d2aef3bd091fa501b6c13f1f07ec00af mod plugin: island v3
 442d79f2c8327526fa9b3997c2f60ffb mod plugin: old power menu
 911dd461e675d81d2f7d4f5953585f3e 33 plugin
 b2caad61e1c07a0c7bf7315a62cf2293 33 plugin update 3.3
-233909a0c54d0b07ce4743b33d872ae1 mod SystemUI icons +10 dp
+233909a0c54d0b07ce4743b33d872ae1 mod SystemUI icons (3.3)
 eb9616fe1ad440ddd84e603439ba6551 33 SystemUI
+51f811028c6b2757ffec98b30114defc mod SystemUI icons (3.4)
+c2be3657a4fd2ab61c9eee65f8626aa0 34 SystemUI 3.4
 535d757b38a5a3760f0d117f9efc94e7 mod popsicle.xml
 d3fb79c4947384e07d8d577507f55a91 33 popsicle.xml
 3d6458b9e7da5eec067446fcdfdd82ba mod build.prop
@@ -68,6 +70,7 @@ echo "$FILES" | while IFS='|' read -r name path what; do
   case "$k" in
     mod*) st="наш мод (${k#mod })" ;;
     33*) st="как в 3.3 - старый мод подойдёт" ;;
+    34*) st="сток 3.4 - мод для него готов" ;;
     *) if [ -z "$m" ]; then st="НЕТ ФАЙЛА"; else st="НОВЫЙ - мод пересобрать"; fi ;;
   esac
   say "- $name: $st"
