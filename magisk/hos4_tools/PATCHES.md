@@ -75,6 +75,21 @@ plugin process (uid system, REBOOT permission):
   `SliderView.createTextElement`: split by `\n`; width = ceil(max measureText of lines);
   height = ceil(bottom − top) × lines.
 * `slider_margin_end` dimen (entry 0xbf5) = 40 dp.
+* Current build **v4 `88d4face`** (versionCode 183025702) = power menu on the author's plugin
+  update (b2caad61, versionCode 183025701) + Dynamic Island:
+  * higher: `DynamicIslandBaseContentView.calculateBigIslandY()` → new `hosLift(I)I` subtracts
+    `Settings.System hos_island_offset` dp from `islandViewMarginTop` (unset = 4, 0 = stock);
+  * no OLED anti-burn-in shift for the island: `AvoidScreenBurnInHelper
+    .updateViewForAvoidingScreenBurnIn` → new `hosBurn(View, I)Z`; `Settings.System
+    hos_island_burn` unset/0 = island stays, 1 = stock shift.
+  Details: `plugin_patches/README.md`.
+
+## MiuiSystemUI.apk (`/system_ext/priv-app/MiuiSystemUI/`) — status bar icons higher
+`../hos_bake/sui_patch.py`: dimen `status_bar_padding_bottom` (0x7f071935, one default entry,
+used by status_bar / keyguard_status_bar / privacy_flares layouts) 0dp → 20dp (icons ≈10 dp
+higher). resources.arsc is STORED, so it is 3 in-place 4-byte writes: the value, the CRC-32 in
+the local header and in the central directory; dex, size and signature block unchanged
+(oat/vdex stay valid). 3.3 eb9616fe → 233909a0, 3.4 c2be3657 → 51f81102.
 
 ## Small files
 * `/product/etc/device_features/popsicle.xml`: three bools for SR / AI / AI HDR
