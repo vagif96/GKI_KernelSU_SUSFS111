@@ -11,7 +11,7 @@ package main
 //     activity a ComposeView crashes when laid out (ViewTreeLifecycleOwner not
 //     found); the controllers still find the preferences, they are never shown.
 //
-// Same result as ryu_settings_icons/build.py --stock-saved-wifi (tested on the
+// Same result as the old one-firmware builder with --stock-saved-wifi (tested on the
 // Xiaomi 17 Pro Max).
 
 import (
@@ -320,7 +320,7 @@ func patchWifiDetails(x []byte, visibleAttr uint32) ([]byte, []string, error) {
 		if key == "" {
 			return nil, nil, errors.New("ComposePreference without key")
 		}
-		if strings.HasPrefix(d.attrStr(d.nodes[max(i-1, 0)], attrKey), "ryu_hidden_") {
+		if strings.HasPrefix(d.attrStr(d.nodes[max(i-1, 0)], attrKey), "hos_hidden_") {
 			return nil, nil, errors.New("already changed")
 		}
 		e := d.endOf(i)
@@ -330,7 +330,7 @@ func patchWifiDetails(x []byte, visibleAttr uint32) ([]byte, []string, error) {
 		an := d.androidNS()
 		cat := d.idx("PreferenceCategory")
 		ca := []xattr{
-			strAttr(an, d.attrName(attrKey, "key"), d.idx("ryu_hidden_"+key)),
+			strAttr(an, d.attrName(attrKey, "key"), d.idx("hos_hidden_"+key)),
 			{appNS, d.attrName(visibleAttr, "isPreferenceVisible"), noIndex, 8, 0, typeBool, 0},
 		}
 		d.insert(e+1, newEnd(n.line, noIndex, cat))

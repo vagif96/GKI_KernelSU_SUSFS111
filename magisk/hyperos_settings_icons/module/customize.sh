@@ -2,13 +2,7 @@ SKIPUNZIP=0
 . "$MODPATH/common.sh"
 ui_print "- HyperOS Settings Icons + stock Wi-Fi saved networks"
 [ "$ARCH" = "arm64" ] || abort "! Only arm64 phones are supported"
-for m in ryu_tweaks ryu_other_settings_icons; do
-  d=/data/adb/modules/$m
-  if [ -d "$d" ] && [ ! -f "$d/remove" ] && [ ! -f "$d/disable" ]; then
-    abort "! Module $m already patches Settings.apk. Remove it first."
-  fi
-done
-BIN="$MODPATH/bin/ryu_patch"
+BIN="$MODPATH/bin/hos_patch"
 set_perm "$BIN" 0 0 0755
 real=$(settings_apk pm) || abort "! Settings.apk not found"
 ui_print "- Settings.apk: $real"

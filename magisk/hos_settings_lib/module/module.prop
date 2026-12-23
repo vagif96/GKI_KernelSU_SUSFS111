@@ -1,6 +1,0 @@
-id=ryu_other_settings_icons
-name=Ryu Other Settings Icons
-version=v@VERSION@
-versionCode=@VERSION_CODE@
-author=vagif96
-description=HyperOS-style icons in Settings > Additional settings (patched Settings.apk, ProjectRyu / HyperOS 3). Built for one specific firmware; disables itself after an update.

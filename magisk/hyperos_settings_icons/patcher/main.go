@@ -1,7 +1,7 @@
-// ryu_patch: adds icons to Settings -> "Additional settings" (xml/other_personal_settings)
+// hos_patch: adds icons to Settings -> "Additional settings" (xml/other_personal_settings)
 // of the Settings.apk installed on the phone.
 //
-//	ryu_patch <Settings.apk> <out.apk> <icons dir>
+//	hos_patch <Settings.apk> <out.apk> <icons dir>
 //
 // <icons dir> holds precompiled vector drawables (binary XML, firmware independent)
 // and map.txt: "<preference key> <drawable file> [existing drawable name]"; key "*"
@@ -35,7 +35,7 @@ var le = binary.LittleEndian
 
 const (
 	screenName   = "other_personal_settings"
-	entryPrefix  = "ryu_icon_"
+	entryPrefix  = "hos_icon_"
 	androidNS    = "http://schemas.android.com/apk/res/android"
 	miuiNS       = "http://schemas.android.com/apk/miuisettings"
 	attrIcon     = 0x01010002
@@ -1071,7 +1071,7 @@ func main() {
 		}
 	}
 	if len(args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: ryu_patch [--no-wifi] <Settings.apk> <out.apk> <icons dir>")
+		fmt.Fprintln(os.Stderr, "usage: hos_patch [--no-wifi] <Settings.apk> <out.apk> <icons dir>")
 		os.Exit(1)
 	}
 	os.Args = append([]string{os.Args[0]}, args...)

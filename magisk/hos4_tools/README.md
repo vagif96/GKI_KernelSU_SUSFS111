@@ -13,6 +13,9 @@ here; the user has them, e.g. `hos4_ALL_REPACK.zip`).
 | `make_update_rw.py` | from the author's `UPDATE_DIRTY.bat` makes `UPDATE_DIRTY_RW.bat` (keep data, RW super, KSU boot, custom recovery kept, ends in recovery) |
 | `bootimg.py` | boot / init_boot / vendor_boot v3/v4 without magiskboot: `info` (kernel release, root marks in kernel/ramdisk, OS patch, AVB footer, vendor modules' vermagic), `swap` (new stock boot + the rooted kernel; `--reproduce` old stock must rebuild the phone's boot byte for byte first) |
 | `swap_entry.py` | replaces one entry of an APK keeping 16 KB alignment of the rest |
+| `check/`, `pull/`, `dump/`, `cleanup/`, `slot_check/` | one-shot root-manager zips (they abort themselves, nothing stays installed): mod check report, copy SystemUI to Download, partition dump, free space, slot/storage report |
+| `author/` | builds `popsicle_mods_v34.zip` for the firmware author (all mod files + diffs + notes) |
+| `rw33/` | flash script / package of the 3.3 RW super (template for the next RW flash) |
 
 PowerKeeper / MISettings: `../hos_hz/build.py`. Settings icons + Wi-Fi: `../hyperos_settings_icons`.
 Status, md5s and decisions: `../TRACKER_17PROMAX.md`.
@@ -23,6 +26,7 @@ baksmali both, `diff -rq`; androguard resource table compare), move the mod over
 1. classes3: baksmali the new `classes3.dex`, apply `settings_patches/smali/*.patch`
    (`patch -p1` inside the smali tree), copy `DeviceBatteryInfo.smali` to
    `com/android/settings/device/`, smali `--api 28`.
-2. `transplant_settings.py --base <new Settings.apk> --donor <Settings v8> --classes3 <dex> --out …`
-   (arsc + 3 xml + 39 icons from the donor, old prefixes renamed in place).
+2. `transplant_settings.py --base <new Settings.apk> --donor <our Settings mod> --classes3 <dex> --out …`
+   (arsc + 3 xml + 39 hos_icon_ drawables from the donor, nothing renamed; checked: stock 9380569b +
+   mod 7bd0237c + its classes3 gives 7bd0237c byte for byte).
 `settings_patches/icons/` keeps the 39 compiled icon drawables (framework-only references).

@@ -1,6 +1,0 @@
-id=hos_dump
-name=HOS dump (снять разделы прошивки)
-version=v1
-versionCode=1
-author=hos4
-description=Ничего не меняет в системе. Кнопка «Действие» снимает 9 разделов прошивки активного слота (system, system_ext, product, odm, vendor, vendor_dlkm, system_dlkm, mi_ext, mi_product) в папку hos_dump во внутренней памяти + md5.txt. Нужно ~12 ГБ свободного места. После — модуль можно удалить.

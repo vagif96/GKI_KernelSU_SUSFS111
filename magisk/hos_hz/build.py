@@ -16,7 +16,7 @@ PowerKeeper (com.miui.powerkeeper, DisplayFrameSetting)
     Xiaomi's smart map (mTopSmartApps) without its caps below 120 Hz (Xiaomi limits e.g.
     ~190 apps such as WhatsApp to 90 Hz, preinstalled YouTube to 60 Hz there), + the user's
     switched-off apps (mCustomApps, 60 Hz).  Apps left on stay adaptive, up to the
-    panel's maximum; only camera and call screens keep Xiaomi's values (ryuKeep).  updateCustomDataBase
+    panel's maximum; only camera and call screens keep Xiaomi's values (hosHzKeep).  updateCustomDataBase
     (called when a switch is flipped) no longer replaces the smart map with the
     custom one in smart mode.
 
@@ -106,11 +106,11 @@ def first_insn(body):
 # ------------------------------------------------------------------ PowerKeeper
 
 HELPERS = f"""
-.method private ryuMerged()Landroid/util/ArrayMap;
+.method private hosHzMerged()Landroid/util/ArrayMap;
     .locals 6
 
-    # RYU: Xiaomi's smart per-app map without its caps below 120 Hz for ALL apps (switched on =
-    # high refresh rate allowed; only camera and call screens keep Xiaomi's value, see ryuKeep),
+    # HOSHZ: Xiaomi's smart per-app map without its caps below 120 Hz for ALL apps (switched on =
+    # high refresh rate allowed; only camera and call screens keep Xiaomi's value, see hosHzKeep),
     # + the user's switched-off apps (60 Hz).  Preinstalled apps such as YouTube count as system
     # apps, so a third-party-only rule left them on Xiaomi's 60 Hz.
     new-instance v0, Landroid/util/ArrayMap;
@@ -123,20 +123,20 @@ HELPERS = f"""
 
     move-result v2
 
-    :ryu_m_loop
+    :hosHz_m_loop
     add-int/lit8 v2, v2, -0x1
 
-    if-ltz v2, :ryu_m_uncapped
+    if-ltz v2, :hosHz_m_uncapped
 
     invoke-virtual {{v0, v2}}, Landroid/util/ArrayMap;->keyAt(I)Ljava/lang/Object;
 
     move-result-object v3
 
-    invoke-static {{v3}}, {DFS}->ryuKeep(Ljava/lang/Object;)Z
+    invoke-static {{v3}}, {DFS}->hosHzKeep(Ljava/lang/Object;)Z
 
     move-result v4
 
-    if-nez v4, :ryu_m_loop
+    if-nez v4, :hosHz_m_loop
 
     invoke-virtual {{v0, v2}}, Landroid/util/ArrayMap;->valueAt(I)Ljava/lang/Object;
 
@@ -144,7 +144,7 @@ HELPERS = f"""
 
     instance-of v5, v4, Ljava/lang/Integer;
 
-    if-eqz v5, :ryu_m_loop
+    if-eqz v5, :hosHz_m_loop
 
     check-cast v4, Ljava/lang/Integer;
 
@@ -154,13 +154,13 @@ HELPERS = f"""
 
     const/16 v5, 0x78
 
-    if-ge v4, v5, :ryu_m_loop
+    if-ge v4, v5, :hosHz_m_loop
 
     invoke-virtual {{v0, v2}}, Landroid/util/ArrayMap;->removeAt(I)Ljava/lang/Object;
 
-    goto :ryu_m_loop
+    goto :hosHz_m_loop
 
-    :ryu_m_uncapped
+    :hosHz_m_uncapped
 
     const-string v1, "true"
 
@@ -170,42 +170,42 @@ HELPERS = f"""
 
     move-result v1
 
-    if-eqz v1, :ryu_m_done
+    if-eqz v1, :hosHz_m_done
 
     iget-object v1, p0, {DFS}->mCustomApps:Landroid/util/ArrayMap;
 
-    if-eqz v1, :ryu_m_done
+    if-eqz v1, :hosHz_m_done
 
     invoke-virtual {{v0, v1}}, Landroid/util/ArrayMap;->putAll(Landroid/util/ArrayMap;)V
 
-    :ryu_m_done
+    :hosHz_m_done
     return-object v0
 .end method
 
-.method private ryuRefresh()V
+.method private hosHzRefresh()V
     .locals 1
 
-    # RYU: in smart mode keep mTopApps = smart map + user's choices
+    # HOSHZ: in smart mode keep mTopApps = smart map + user's choices
     sget-boolean v0, {DFS}->mIsSmart:Z
 
-    if-eqz v0, :ryu_r_done
+    if-eqz v0, :hosHz_r_done
 
-    invoke-direct {{p0}}, {DFS}->ryuMerged()Landroid/util/ArrayMap;
+    invoke-direct {{p0}}, {DFS}->hosHzMerged()Landroid/util/ArrayMap;
 
     move-result-object v0
 
     iput-object v0, p0, {DFS}->mTopApps:Landroid/util/ArrayMap;
 
-    :ryu_r_done
+    :hosHz_r_done
     return-void
 .end method
-.method private static ryuKeep(Ljava/lang/Object;)Z
+.method private static hosHzKeep(Ljava/lang/Object;)Z
     .locals 2
 
-    # RYU: system apps that keep Xiaomi's per-app value (camera preview, call screens)
+    # HOSHZ: system apps that keep Xiaomi's per-app value (camera preview, call screens)
     instance-of v0, p0, Ljava/lang/String;
 
-    if-eqz v0, :ryu_k_no
+    if-eqz v0, :hosHz_k_no
 
     check-cast p0, Ljava/lang/String;
 
@@ -215,7 +215,7 @@ HELPERS = f"""
 
     move-result v1
 
-    if-nez v1, :ryu_k_yes
+    if-nez v1, :hosHz_k_yes
 
     const-string v0, "com.android.incallui"
 
@@ -223,7 +223,7 @@ HELPERS = f"""
 
     move-result v1
 
-    if-nez v1, :ryu_k_yes
+    if-nez v1, :hosHz_k_yes
 
     const-string v0, "com.android.phone"
 
@@ -231,7 +231,7 @@ HELPERS = f"""
 
     move-result v1
 
-    if-nez v1, :ryu_k_yes
+    if-nez v1, :hosHz_k_yes
 
     const-string v0, "com.android.server.telecom"
 
@@ -239,14 +239,14 @@ HELPERS = f"""
 
     move-result v1
 
-    if-nez v1, :ryu_k_yes
+    if-nez v1, :hosHz_k_yes
 
-    :ryu_k_no
+    :hosHz_k_no
     const/4 v0, 0x0
 
     return v0
 
-    :ryu_k_yes
+    :hosHz_k_yes
     const/4 v0, 0x1
 
     return v0
@@ -254,7 +254,7 @@ HELPERS = f"""
 """
 
 def refresh_after_calls(text, name):
-    """Call ryuRefresh right after every call of DFS.<name>: the register that holds
+    """Call hosHzRefresh right after every call of DFS.<name>: the register that holds
     'this' there is the call's own receiver (checked by the verifier on that call),
     so this does not depend on how the method itself uses p0."""
     pat = re.compile(r"^    invoke-direct(/range)? \{(\w+)(?:,[^}]*| \.\. \w+)?\}, " + re.escape(DFS) + "->" + re.escape(name)
@@ -263,13 +263,13 @@ def refresh_after_calls(text, name):
     if not calls:
         sys.exit(f"no call of {name}")
     for m in reversed(calls):
-        ins = f"\n\n    invoke-direct/range {{{m.group(2)} .. {m.group(2)}}}, {DFS}->ryuRefresh()V"
+        ins = f"\n\n    invoke-direct/range {{{m.group(2)} .. {m.group(2)}}}, {DFS}->hosHzRefresh()V"
         text = text[:m.end()] + ins + text[m.end():]
     return text, len(calls)
 
 
 def patch_powerkeeper_smali(text):
-    if "ryuMerged" in text:
+    if "hosHzMerged" in text:
         sys.exit("PowerKeeper already patched")
     for f in ("mTopSmartApps:Landroid/util/ArrayMap;", "mTopApps:Landroid/util/ArrayMap;",
               "mCustomApps:Landroid/util/ArrayMap;", "mIsCustomFpsSwitch:Ljava/lang/String;", "mIsSmart:Z"):
@@ -281,7 +281,7 @@ def patch_powerkeeper_smali(text):
     body = text[a:b]
     pat = re.compile(r"(    )iget-object (v\d+), p0, " + re.escape(DFS) + r"->mTopSmartApps:Landroid/util/ArrayMap;\n\n"
                      r"    iput-object \2, p0, " + re.escape(DFS) + r"->mTopApps:Landroid/util/ArrayMap;")
-    body, n = pat.subn(lambda m: f"    invoke-direct/range {{p0 .. p0}}, {DFS}->ryuMerged()Landroid/util/ArrayMap;\n\n"
+    body, n = pat.subn(lambda m: f"    invoke-direct/range {{p0 .. p0}}, {DFS}->hosHzMerged()Landroid/util/ArrayMap;\n\n"
                        f"    move-result-object {m.group(2)}\n\n"
                        f"    iput-object {m.group(2)}, p0, {DFS}->mTopApps:Landroid/util/ArrayMap;", body)
     if n != 1 or not p0_is_this(body):
@@ -298,16 +298,16 @@ def patch_powerkeeper_smali(text):
     text = text[:a] + f"""{h}
     .locals 1
 
-    # RYU: switching to smart mode -> merged map
+    # HOSHZ: switching to smart mode -> merged map
     iget-object v0, p0, {DFS}->mTopSmartApps:Landroid/util/ArrayMap;
 
-    if-ne p1, v0, :ryu_q
+    if-ne p1, v0, :hosHz_q
 
-    invoke-direct {{p0}}, {DFS}->ryuMerged()Landroid/util/ArrayMap;
+    invoke-direct {{p0}}, {DFS}->hosHzMerged()Landroid/util/ArrayMap;
 
     move-result-object p1
 
-    :ryu_q
+    :hosHz_q
     iput-object p1, p0, {DFS}->mTopApps:Landroid/util/ArrayMap;
 
     return-void
@@ -318,8 +318,8 @@ def patch_powerkeeper_smali(text):
     body = text[a:b]
     pat = re.compile(r"    iget-object (p1|v\d+), p0, " + re.escape(DFS) + r"->mCustomApps:Landroid/util/ArrayMap;\n\n"
                      r"    iput-object \1, p0, " + re.escape(DFS) + r"->mTopApps:Landroid/util/ArrayMap;")
-    body, n = pat.subn(lambda m: f"    sget-boolean v0, {DFS}->mIsSmart:Z\n\n    if-eqz v0, :ryu_ucd\n\n"
-                       f"    invoke-direct {{p0}}, {DFS}->ryuRefresh()V\n\n    return-void\n\n    :ryu_ucd\n" + m.group(0), body)
+    body, n = pat.subn(lambda m: f"    sget-boolean v0, {DFS}->mIsSmart:Z\n\n    if-eqz v0, :hosHz_ucd\n\n"
+                       f"    invoke-direct {{p0}}, {DFS}->hosHzRefresh()V\n\n    return-void\n\n    :hosHz_ucd\n" + m.group(0), body)
     if n != 1 or not p0_is_this(body):
         sys.exit(f"updateCustomDataBase: {n} assignments")
     text = text[:a] + body + text[b:]
@@ -428,7 +428,7 @@ HOS_HELPERS = f"""
     .catch Ljava/lang/Exception; {{:try_start_hos_c .. :try_end_hos_c}} :hos_r_refresh
 
     :hos_r_refresh
-    invoke-direct {{p0}}, {DFS}->ryuRefresh()V
+    invoke-direct {{p0}}, {DFS}->hosHzRefresh()V
 
     return-void
 
@@ -510,13 +510,13 @@ def instant_table_sync(text):
       and both "package installed/updated" paths that put e.g. YouTube back to 60 after a Play
       Store update) lose their ContentResolver.insert and the matching mCustomApps.put.
       Removing an uninstalled app's row stays."""
-    if "ryuRefresh()V" not in text or "hosReload" in text:
+    if "hosHzRefresh()V" not in text or "hosReload" in text:
         sys.exit("instant_table_sync: needs the v5 patch and must run once")
     log = []
-    # 1. after parseTopDefineAppFromDb: reload from the table (hosReload ends with ryuRefresh)
+    # 1. after parseTopDefineAppFromDb: reload from the table (hosReload ends with hosHzRefresh)
     pat = re.compile(r"(^    invoke-direct(?:/range)? \{(\w+)[^}]*\}, " + re.escape(DFS) +
                      r"->parseTopDefineAppFromDb\([^)]*\)V\n\n)    invoke-direct/range \{\2 \.\. \2\}, " +
-                     re.escape(DFS) + r"->ryuRefresh\(\)V$", re.M)
+                     re.escape(DFS) + r"->hosHzRefresh\(\)V$", re.M)
     text, n = pat.subn(lambda m: m.group(1) + f"    invoke-virtual/range {{{m.group(2)} .. {m.group(2)}}}, {DFS}->hosReload()V", text)
     if n < 2:
         sys.exit(f"instant_table_sync: {n} parseTopDefineAppFromDb calls")
@@ -660,7 +660,7 @@ def find_helper(dec, needle, extra):
 def patch_misettings(dec):
     p = smali_file(dec, NRF)
     text = open(p, encoding="utf-8").read()
-    if "RYU" in text:
+    if "HOSHZ" in text:
         sys.exit("MiSettings already patched")
     smart = find_helper(dec, "is_smart_fps", "Settings$System;->getInt")
     speed = find_helper(dec, "speed_mode", "Settings$System;->getInt")
@@ -678,14 +678,14 @@ def patch_misettings(dec):
     body = text[a:b]
     if "setKey" not in body or int(re.search(r"\.locals (\d+)", body).group(1)) < 2:
         sys.exit("show/hide method has an unexpected shape")
-    inj = f"""    # RYU: also show "Apps using high refresh rate" in smart (adaptive) mode
+    inj = f"""    # HOSHZ: also show "Apps using high refresh rate" in smart (adaptive) mode
     sget-object v0, {NRF}->{ctx[0]}:Landroid/content/Context;
 
     invoke-static {{v0}}, {smart}
 
     move-result v1
 
-    if-eqz v1, :ryu_show_end
+    if-eqz v1, :hosHz_show_end
 
     sget-object v1, {NRF}->{sw_field}:Ljava/lang/String;
 
@@ -693,17 +693,17 @@ def patch_misettings(dec):
 
     move-result v1
 
-    if-nez v1, :ryu_show_end
+    if-nez v1, :hosHz_show_end
 
     invoke-static {{v0}}, {speed}
 
     move-result v1
 
-    if-nez v1, :ryu_show_end
+    if-nez v1, :hosHz_show_end
 
     const/16 p1, 0x1
 
-    :ryu_show_end
+    :hosHz_show_end
 """
     i = first_insn(body)
     body = body[:i] + inj + "\n" + body[i:]
@@ -744,7 +744,7 @@ def rebuild(apktool, work, apk, name, patcher):
     tmp = os.path.join(work, name + "_chk.apk")
     open(tmp, "wb").write(patched)
     run(["java", "-jar", apktool, "d", "-f", "-r", "-o", chk, tmp])
-    found = subprocess.run(["grep", "-rl", "RYU\\|ryuMerged", chk], capture_output=True, text=True).stdout.split()
+    found = subprocess.run(["grep", "-rl", "HOSHZ\\|hosHzMerged", chk], capture_output=True, text=True).stdout.split()
     if name == "PowerKeeper":
         found = found and subprocess.run(["grep", "-rl", "hosReload", chk], capture_output=True, text=True).stdout.split()
     if not found:

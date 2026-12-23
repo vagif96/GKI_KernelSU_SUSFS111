@@ -3,14 +3,14 @@
 on the phone itself (no Settings.apk of the target firmware is needed here).
 
 Contents of the module:
-  bin/ryu_patch   static arm64 patcher (Go, ./patcher)
+  bin/hos_patch   static arm64 patcher (Go, ./patcher)
   icons/*.xml     precompiled vector drawables (binary XML, android: attributes only,
                   so they do not depend on the firmware)
   icons/map.txt   preference key -> drawable [existing drawable of Settings to prefer]
 
 Usage: python3 build.py [--out DIR]
 Needs: go, java (aapt2 from apktool), node+npm (@mdi/js).  Uses the helpers of
-../hos_settings_lib/build.py.
+../hos_settings_lib/icon_tools.py.
 """
 import argparse
 import os
@@ -21,7 +21,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "hos_settings_lib"))
-import build as sib  # noqa: E402
+import icon_tools as sib  # noqa: E402
 from icons import ICONS, BLUE, GRAY, GREEN, ORANGE, PURPLE, RED, TEAL, YELLOW  # noqa: E402
 
 MODULE_ID = "hyperos_settings_icons"
@@ -87,7 +87,7 @@ def main():
         with open(os.path.join(proj, "res", "drawable", f"{base}.xml"), "w") as f:
             f.write(sib.vector(color, glyphs[icon]))
     with open(os.path.join(proj, "AndroidManifest.xml"), "w") as f:
-        f.write('<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ryu.icons">'
+        f.write('<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.hos.icons">'
                 '<application android:hasCode="false"/></manifest>')
     flat = os.path.join(work, "drawables.zip")
     apk = os.path.join(work, "drawables.apk")
@@ -102,7 +102,7 @@ def main():
     os.makedirs(os.path.join(mod, "bin"))
     os.makedirs(os.path.join(mod, "icons"))
     env = dict(os.environ, GOOS="linux", GOARCH="arm64", CGO_ENABLED="0")
-    sib.run(["go", "build", "-trimpath", "-ldflags", "-s -w", "-o", os.path.join(mod, "bin", "ryu_patch"), "."],
+    sib.run(["go", "build", "-trimpath", "-ldflags", "-s -w", "-o", os.path.join(mod, "bin", "hos_patch"), "main.go", "wifi.go"],
             cwd=os.path.join(HERE, "patcher"), env=env)
 
     with zipfile.ZipFile(apk) as z:
@@ -146,7 +146,7 @@ def main():
                 full = os.path.join(root, f)
                 info = zipfile.ZipInfo.from_file(full, os.path.relpath(full, mod))
                 info.compress_type = zipfile.ZIP_DEFLATED
-                info.external_attr = (0o755 if f == "ryu_patch" or f.endswith(".sh") else 0o644) << 16
+                info.external_attr = (0o755 if f == "hos_patch" or f.endswith(".sh") else 0o644) << 16
                 z.writestr(info, open(full, "rb").read())
     print("icons:", len(table), " module:", zpath)
 

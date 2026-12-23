@@ -3,11 +3,11 @@
 KernelSU / KSU Next / Magisk module: HyperOS-style icons (coloured squircle + white
 glyph) in **Settings → Additional settings** (`xml/other_personal_settings`).
 
-Unlike `hos_settings_lib` it is **not built for one firmware**: the Settings.apk
-of the phone is patched on the phone, at install time, by a small static arm64
-program (`bin/ryu_patch`, Go source in `patcher/`).  Tested against the Xiaomi 17
-Pro Max Settings.apk: the result is identical to the verified
-`hos_settings_lib` build.  Meant for other HyperOS 3 phones (e.g. POCO F5).
+It is **not built for one firmware**: the Settings.apk of the phone is patched on
+the phone, at install time, by a small static arm64 program (`bin/hos_patch`, Go
+source in `patcher/`).  Tested against the Xiaomi 17 Pro Max Settings.apk
+(9380569b): resources.arsc, both Wi-Fi screens and the 39 icon drawables come out
+byte-identical to our Settings mod 7bd0237c.  Meant for other HyperOS 3 phones too.
 
 ## What the patcher changes
 
@@ -27,7 +27,7 @@ changed.
 
 Wi-Fi → Advanced → Saved networks opens the stock Android screen
 (`Settings$SavedAccessPointsSettingsActivity`: details, QR sharing, forget/connect
-for every saved network), as `hos_settings_lib --stock-saved-wifi` does
+for every saved network), as our Settings mod does
 (`patcher/wifi.go`).  The three Compose items of the network details page are put
 into hidden categories (a ComposeView crashes inside the miuix activity).  If the
 firmware lacks the activity or the screens differ, this part is skipped and only
@@ -79,4 +79,7 @@ during boot, KernelSU safe mode (volume down several times) disables modules.
 python3 build.py        # needs go, java, node/npm; -> out/hyperos_settings_icons-v1.0.zip
 ```
 
-Icons per key: `../hos_settings_lib/icons.py` + `EXTRA` in `build.py`.
+Icons per key: `../hos_settings_lib/icons.py` + `EXTRA` in `build.py`; download/vector helpers:
+`../hos_settings_lib/icon_tools.py`.  Needs the apktool framework (`apktool if framework-res.apk`
+from the phone).  The patcher alone, for a PC test run: `cd patcher && go build -o hos_patch main.go wifi.go`,
+then `./hos_patch Settings.apk out.apk <icons dir>`.
