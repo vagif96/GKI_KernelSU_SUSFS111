@@ -15,6 +15,7 @@ md5() { md5sum "$1" 2>/dev/null | cut -d' ' -f1; }
 # md5 = label (mod: ours; 33: stock 3.3; 34: stock 3.4, the mod for it exists)
 KNOWN="
 7bd0237c34c5375ef8b390465d09f662 mod Settings v8
+94c1d5ed6ed1dbc485188f2393e9e3fa mod Settings v9 (Wi-Fi title)
 9380569b16594145221a1b31264b0a07 33 Settings
 95e85998a4cd2c4bfa05e7bae6781854 mod PowerKeeper v6
 b3c8cdeed7525a45fb7991ce847b756d 33 PowerKeeper
