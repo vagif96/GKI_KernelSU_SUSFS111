@@ -1,6 +1,6 @@
 id=hos_check
 name=Проверка модов после обновления
-version=v4
-versionCode=4
+version=v5
+versionCode=5
 author=hos4
 description=Один раз при установке: для каждого файла наших модов показывает - наш мод, как в 3.3 (старый мод подойдёт) или новый (мод пересобрать). Отчёт в Download/hos_check.txt. Сам модуль не ставится.

@@ -34,6 +34,7 @@ c2be3657a4fd2ab61c9eee65f8626aa0 34 SystemUI 3.4
 535d757b38a5a3760f0d117f9efc94e7 mod popsicle.xml
 d3fb79c4947384e07d8d577507f55a91 33 popsicle.xml
 3d6458b9e7da5eec067446fcdfdd82ba mod build.prop
+882df96af18511c35dd1c03f2cfaf1af mod build.prop (3.4)
 df41806eaf77c8f5fd3222e1cde945b5 33 build.prop
 f8ef355ae45dd74e3904a90ffb3d18b2 mod audio
 5828292ff6c33c9976a5fde13e3081da 33 audio
