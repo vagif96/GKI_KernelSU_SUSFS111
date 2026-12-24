@@ -15,7 +15,7 @@ md5() { md5sum "$1" 2>/dev/null | cut -d' ' -f1; }
 # md5 = label (mod: ours; 33: stock 3.3; 34: stock 3.4, the mod for it exists)
 KNOWN="
 7bd0237c34c5375ef8b390465d09f662 mod Settings v8
-94c1d5ed6ed1dbc485188f2393e9e3fa mod Settings v9 (Wi-Fi title)
+d72f9bfde8d1416661aa7ecf84ce1e4a mod Settings v9 (Wi-Fi title)
 9380569b16594145221a1b31264b0a07 33 Settings
 95e85998a4cd2c4bfa05e7bae6781854 mod PowerKeeper v6
 b3c8cdeed7525a45fb7991ce847b756d 33 PowerKeeper
@@ -30,6 +30,8 @@ d2aef3bd091fa501b6c13f1f07ec00af mod plugin: island v3
 b2caad61e1c07a0c7bf7315a62cf2293 33 plugin update 3.3
 233909a0c54d0b07ce4743b33d872ae1 mod SystemUI icons (3.3)
 eb9616fe1ad440ddd84e603439ba6551 33 SystemUI
+16574e1102f311de53fc2fcea9ad4215 mod DevicesOverlay icons
+aba17c9825aef4f0756c15ce554d5da4 33 DevicesOverlay
 51f811028c6b2757ffec98b30114defc mod SystemUI icons (3.4)
 c2be3657a4fd2ab61c9eee65f8626aa0 34 SystemUI 3.4
 535d757b38a5a3760f0d117f9efc94e7 mod popsicle.xml
@@ -47,7 +49,8 @@ FILES="Settings|/system_ext/priv-app/Settings/Settings.apk|иконки, Wi-Fi, 
 PowerKeeper|/system_ext/app/PowerKeeper/PowerKeeper.apk|60 Гц по приложениям
 MISettings|/product/priv-app/MISettings/MISettings.apk|60 Гц по приложениям (список)
 Плагин|/product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk|меню перезагрузки, остров
-SystemUI|/system_ext/priv-app/MiuiSystemUI/MiuiSystemUI.apk|подъём значков
+SystemUI|/system_ext/priv-app/MiuiSystemUI/MiuiSystemUI.apk|подъём значков (не действует, см. DevicesOverlay)
+DevicesOverlay|/product/overlay/DevicesOverlay.apk|подъём значков
 popsicle.xml|/product/etc/device_features/popsicle.xml|AI-обработка
 build.prop|/product/etc/build.prop|AI-обработка (свойства)
 Аудио|/odm/etc/audio_policy_engine_stream_volumes_mi.xml|громкость наушников/BT

@@ -333,3 +333,36 @@ def rebuild_zip(src, replace, add, align=4, so_align=16384):
     out.extend(cd)
     out.extend(struct.pack("<IHHHHIIH", EOCD_SIG, 0, 0, n, n, len(cd), cd_off, 0))
     return bytes(out)
+
+
+def append_zip(src, name, content):
+    """Replace one STORED entry by appending only: old bytes of the file stay untouched, then the
+    new entry, a new central directory and EOCD.  Undo = cut the file back to len(src).
+    Returns the bytes to append.  For APKs without a v2+ signing block."""
+    assert not signing_block(src)
+    e = _eocd(src)
+    _, _, _, n1, total, cd_size, cd_off, clen = struct.unpack_from("<IHHHHIIH", src, e)
+    entries, _, _ = read_central_dir(src)
+    ent = dict([x for x in entries if x["name"] == name.encode()][0])
+    assert ent["method"] == 0 and n1 == total == len(entries) and clen == 0
+    out = bytearray()
+    lho = len(src)
+    pad = -(lho + 30 + len(name)) % 4
+    crc = zlib.crc32(content) & 0xFFFFFFFF
+    flag = ent["flag"] & ~0x0008
+    out += struct.pack("<IHHHHHIIIHH", LFH_SIG, ent["vneed"], flag, 0, ent["mtime"], ent["mdate"],
+                       crc, len(content), len(content), len(name), pad)
+    out += name.encode() + b"\0" * pad + content
+    cd = bytearray(src[cd_off:cd_off + cd_size])
+    p = 0
+    for x in entries:
+        if x["name"] == name.encode():
+            break
+        p += 46 + sum(struct.unpack_from("<HHH", cd, p + 28))
+    struct.pack_into("<H", cd, p + 8, flag)
+    struct.pack_into("<III", cd, p + 16, crc, len(content), len(content))
+    struct.pack_into("<I", cd, p + 42, lho)
+    new_cd = lho + len(out)
+    out += cd
+    out += struct.pack("<IHHHHIIH", EOCD_SIG, 0, 0, total, total, cd_size, new_cd, 0)
+    return bytes(out)
