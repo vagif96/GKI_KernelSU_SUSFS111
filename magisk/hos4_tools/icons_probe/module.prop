@@ -1,0 +1,6 @@
+id=hos_icons
+name=Проверка значков (отчёт)
+version=v1
+versionCode=1
+author=hos4
+description=Один раз при установке пишет Download/hos_icons.txt: что перекрывает высоту значков строки состояния. Ничего не меняет, модуль не ставится.
