@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack hos_pull_KSU.zip (copies SystemUI to Download at install time, then aborts).
+"""Pack hos_pull_KSU.zip (copies one system file to Download at install time, then aborts).
 usage: make_zip.py [out.zip]"""
 import hashlib, os, sys, zipfile
 here = os.path.dirname(os.path.abspath(__file__))
