@@ -10,3 +10,6 @@ For a new firmware the md5 lists in the three scripts must be updated.
 Settings.apk: re-apply `../settings_patches/smali` to the new `classes3.dex`, then `../transplant_settings.py`
 and `../../hos_settings_lib/wifi_title.py` (only if the new resources are unchanged; otherwise use
 `../../hyperos_settings_icons/patcher`).
+
+Before flashing: drag the full firmware's `images` folder onto `check_boot361.cmd` (phone on USB, root for shell).
+It compares the boot images with both slots of the phone and the untouched super partitions with 3.6.1; read-only.
